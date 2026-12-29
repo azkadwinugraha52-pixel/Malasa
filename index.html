@@ -1,0 +1,3418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Malasa.App — Smart Maggot-Feed Bin & Ecosystem Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#FFFFFF;
+    --off:#F8FAF9;
+    --green-900:#052E16;
+    --green-800:#166534;
+    --green-700:#15803D;
+    --green-600:#16A34A;
+    --green-100:#DCFCE7;
+    --green-50:#ECFDF5;
+    --green-200:#BBF7D0;
+    --pink-700:#BE185D;
+    --pink-600:#DB2777;
+    --pink-500:#EC4899;
+    --pink-50:#FDF2F8;
+    --pink-100:#FCE7F3;
+    --line:#E5E7EB;
+    --muted:#4B6355;
+    --muted-2:#6B7F72;
+    --amber:#CA8A04;
+    --red:#DC2626;
+    --shadow:0 1px 2px rgba(5,46,22,.04), 0 8px 24px rgba(5,46,22,.045);
+    --radius:18px;
+    --ease:cubic-bezier(0.22, 1, 0.36, 1);
+    --font:'Plus Jakarta Sans','Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--off);
+    color:var(--green-900);
+    font-family:var(--font);
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button,input{font-family:inherit}
+  button{color:inherit}
+  .tnum{font-variant-numeric:tabular-nums}
+  .app{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  /* ============ TOP BAR ============ */
+  .topbar{
+    height:64px;
+    flex-shrink:0;
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:0 18px;
+    z-index:20;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-width:0;
+  }
+  .brand-mark{
+    width:38px;height:38px;border-radius:12px;
+    background:var(--green-50);
+    border:1px solid var(--green-200);
+    display:grid;place-items:center;
+    flex-shrink:0;
+  }
+  .brand h1{
+    font-size:18px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.3px;
+  }
+  .brand p{
+    margin:3px 0 0;font-size:10.5px;color:var(--muted);font-weight:600;white-space:nowrap;
+  }
+  .mode-switch{
+    display:flex;align-items:center;gap:4px;
+    background:var(--off);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:4px;
+  }
+  .mode-btn{
+    border:none;background:transparent;border-radius:999px;
+    padding:8px 14px;font-size:11.5px;font-weight:800;color:var(--muted);
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    transition:background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+    white-space:nowrap;
+  }
+  .mode-btn:hover{color:var(--green-800)}
+  .mode-btn.active{
+    background:var(--green-700);
+    color:#fff;
+    box-shadow:0 3px 10px rgba(21,128,61,.22);
+  }
+  .mode-btn svg{width:15px;height:15px;flex-shrink:0}
+  .top-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    border-radius:999px;padding:5px 9px;
+    font-size:10px;font-weight:800;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  .pill-green{background:var(--green-50);color:var(--green-800);border-color:var(--green-200)}
+  .pill-green .dot{background:var(--green-600)}
+  .pill-pink{background:var(--pink-50);color:var(--pink-700);border-color:var(--pink-100)}
+  .pill-soft{background:var(--off);color:var(--muted);border-color:var(--line)}
+  .pill-neutral{background:var(--off);color:var(--muted);border-color:var(--line)}
+  .pill-yellow{background:#FEF9C3;color:#854D0E;border-color:#FDE68A}
+  .pill-red{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}
+  /* ============ VIEWS ============ */
+  .view{
+    flex:1;min-height:0;
+    padding:14px 18px 16px;
+    display:none;
+  }
+  .view.active{display:grid}
+  #modeSim.view.active{
+    grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+    gap:14px;
+  }
+  #modeExplore.view.active{
+    grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);
+    gap:14px;
+  }
+  .panel{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .panel-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    padding:13px 15px 10px;flex-shrink:0;
+  }
+  .eyebrow{
+    font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--green-700);margin-bottom:3px;
+  }
+  .panel-head h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+  .panel-head h3{margin:0;font-size:12.5px;font-weight:800;letter-spacing:-.1px}
+  .head-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  /* ============ SIM LEFT ============ */
+  .sim-panel{padding:0}
+  .sim-stage-wrap{
+    flex:1;min-height:0;padding:0 12px 0;
+    display:flex;
+  }
+  .bin-stage{
+    position:relative;
+    width:100%;height:100%;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background-color:var(--off);
+    background-image:radial-gradient(#D1FAE5 1px, transparent 1px);
+    background-size:18px 18px;
+    overflow:hidden;
+  }
+  .bin-stage svg.bin-svg{
+    width:100%;height:100%;display:block;
+    overflow:visible;
+  }
+  .stage-overlay{
+    position:absolute;z-index:5;
+    background:rgba(255,255,255,.9);
+    border:1px solid var(--green-200);
+    border-radius:999px;
+    padding:5px 10px;
+    font-size:10px;font-weight:800;color:var(--green-800);
+    backdrop-filter:blur(5px);
+    pointer-events:none;
+    white-space:nowrap;
+  }
+  .stage-overlay.top-left{top:10px;left:10px}
+  .stage-overlay.top-right{top:10px;right:10px}
+  .stage-caption{
+    position:absolute;left:12px;right:12px;bottom:10px;z-index:6;
+    background:rgba(255,255,255,.95);
+    border:1px solid var(--green-200);
+    border-radius:12px;
+    padding:8px 12px;
+    font-size:11px;font-weight:700;color:var(--green-900);
+    box-shadow:0 6px 18px rgba(5,46,22,.07);
+    display:flex;align-items:center;gap:8px;
+    min-height:38px;
+  }
+  .caption-dot{
+    width:8px;height:8px;border-radius:50%;background:var(--green-600);
+    flex-shrink:0;box-shadow:0 0 0 4px rgba(22,163,74,.12);
+  }
+  .stage-alert-pink{
+    position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;
+    background:var(--pink-50);border:1px solid var(--pink-500);
+    color:var(--pink-700);font-size:10px;font-weight:800;
+    padding:5px 10px;border-radius:999px;
+    box-shadow:0 4px 12px rgba(219,39,119,.12);
+    white-space:nowrap;
+  }
+  /* step panel */
+  .step-panel{
+    border-top:1px solid var(--line);
+    padding:10px 14px 12px;
+    flex-shrink:0;
+    background:var(--white);
+  }
+  .step-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-bottom:8px;
+    font-size:10px;font-weight:800;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.06em;
+  }
+  .step-status{
+    text-transform:none;letter-spacing:0;font-size:10.5px;color:var(--green-700);
+    background:var(--green-50);border:1px solid var(--green-200);
+    padding:3px 8px;border-radius:999px;white-space:nowrap;
+  }
+  .step-list{
+    list-style:none;margin:0;padding:0;
+    display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;
+  }
+  .step-list li{
+    display:flex;align-items:center;gap:7px;
+    border:1px solid var(--line);
+    background:var(--off);
+    border-radius:10px;
+    padding:6px 7px;
+    min-height:40px;
+    transition:background .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease);
+  }
+  .step-list li:first-child{grid-column:1 / -1}
+  .step-list li.active{
+    background:var(--green-50);
+    border-color:var(--green-700);
+    box-shadow:0 0 0 1px rgba(21,128,61,.08);
+  }
+  .step-list li.done{
+    background:var(--green-50);
+    border-color:var(--green-200);
+  }
+  .step-list li.active.done{background:var(--green-50)}
+  .step-num{
+    width:22px;height:22px;border-radius:7px;
+    background:#fff;border:1px solid var(--line);
+    display:grid;place-items:center;flex-shrink:0;
+    font-size:10px;font-weight:800;color:var(--muted);
+  }
+  .step-list li.active .step-num{background:var(--green-700);color:#fff;border-color:var(--green-700)}
+  .step-list li.done .step-num{background:var(--green-100);color:var(--green-800);border-color:var(--green-200)}
+  .step-text{min-width:0}
+  .step-text strong{display:block;font-size:10px;line-height:1.2;font-weight:800}
+  .step-text small{display:block;font-size:8.8px;line-height:1.25;color:var(--muted);margin-top:1px}
+  /* ============ SIM RIGHT / DASH ============ */
+  .dash-panel{
+    min-height:0;
+    display:flex;
+  }
+  .dash-scroll{
+    width:100%;height:100%;
+    overflow-y:auto;
+    display:flex;flex-direction:column;gap:10px;
+    padding-right:2px;
+    scrollbar-width:thin;
+    scrollbar-color:#BBF7D0 transparent;
+  }
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px 13px;
+    box-shadow:var(--shadow);
+    flex-shrink:0;
+  }
+  .card-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px;
+  }
+  .card-head h3{margin:0;font-size:12.5px;font-weight:800;letter-spacing:-.1px}
+  .muted-inline{font-weight:600;color:var(--muted);font-size:10.5px}
+  /* network */
+  .network-grid{
+    display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    gap:10px;align-items:stretch;
+  }
+  .flow{
+    display:flex;align-items:center;gap:6px;
+    background:var(--off);border:1px solid var(--line);border-radius:12px;
+    padding:8px;
+    min-width:0;
+    transition:background .25s var(--ease), border-color .25s var(--ease);
+  }
+  .flow.sending{background:var(--green-50);border-color:var(--green-200)}
+  .flow-node{
+    flex:1;min-width:0;text-align:center;
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:7px 5px;
+    transition:border-color .25s var(--ease), background .25s var(--ease);
+  }
+  .flow.sending .flow-node{border-color:var(--green-200);background:var(--green-50)}
+  .flow-node .f-ic{
+    width:22px;height:22px;border-radius:7px;margin:0 auto 4px;
+    display:grid;place-items:center;background:var(--green-50);border:1px solid var(--green-200);
+  }
+  .flow-node strong{display:block;font-size:9.8px;font-weight:800;line-height:1.15}
+  .flow-node small{display:block;font-size:8.5px;color:var(--muted);margin-top:2px;line-height:1.15}
+  .flow-arrow{color:var(--green-700);font-weight:800;font-size:13px;flex-shrink:0}
+  .net-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mini-stats > div{
+    background:var(--off);border:1px solid var(--line);border-radius:10px;padding:6px 8px;
+  }
+  .stat-label{display:block;font-size:8.5px;color:var(--muted);font-weight:700;line-height:1.2}
+  .stat-value{display:block;font-size:14px;font-weight:800;line-height:1.2;margin-top:2px}
+  .bin-mini-list{display:flex;flex-direction:column;gap:4px}
+  .bin-mini{
+    display:flex;align-items:center;gap:6px;
+    background:var(--off);border:1px solid var(--line);border-radius:9px;
+    padding:5px 7px;min-width:0;
+  }
+  .bin-mini.active{border-color:var(--green-200);background:var(--green-50)}
+  .mini-dot{width:7px;height:7px;border-radius:50%;background:var(--green-600);flex-shrink:0}
+  .bin-mini > div{min-width:0;flex:1}
+  .bin-mini strong{display:block;font-size:9.3px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bin-mini small{display:block;font-size:8.2px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-vol{font-size:9.5px;font-weight:800;color:var(--green-800);flex-shrink:0}
+  .payload-box{
+    background:var(--green-900);color:var(--green-100);
+    border-radius:9px;padding:6px 8px;min-width:0;
+  }
+  .payload-box span{display:block;font-size:8px;opacity:.75;margin-bottom:2px;font-weight:700}
+  .payload-box code{
+    display:block;font-size:8.6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .network-foot{
+    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    border-top:1px solid var(--line);margin-top:9px;padding-top:8px;
+    font-size:9px;color:var(--muted);font-weight:600;
+  }
+  /* controls */
+  .control-card .card-head{margin-bottom:8px}
+  .control-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border:1px solid transparent;border-radius:11px;
+    padding:9px 10px;font-size:11px;font-weight:800;line-height:1.2;
+    cursor:pointer;background:#fff;
+    transition:transform .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease);
+    min-height:42px;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-1px)}
+  .btn:active:not(:disabled){transform:translateY(0)}
+  .btn:disabled{opacity:.46;cursor:not-allowed}
+  .btn svg{width:14px;height:14px;flex-shrink:0}
+  .btn-primary{
+    background:var(--green-700);color:#fff;
+    box-shadow:0 4px 12px rgba(21,128,61,.18);
+  }
+  .btn-primary:hover:not(:disabled){background:var(--green-800)}
+  .btn-pink-outline{
+    background:#fff;color:var(--pink-700);border-color:#F9A8D4;
+  }
+  .btn-pink-outline:hover:not(:disabled){background:var(--pink-50);border-color:var(--pink-500)}
+  .btn-soft{background:var(--green-50);color:var(--green-800);border-color:var(--green-200)}
+  .btn-soft:hover:not(:disabled){background:var(--green-100)}
+  .btn-ghost{background:#fff;color:var(--muted);border-color:var(--line)}
+  .btn-ghost:hover:not(:disabled){background:var(--off);border-color:#CBD5E1}
+  /* active card */
+  .status-stack{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+  .status-pill{
+    display:inline-flex;align-items:center;border-radius:999px;
+    padding:4px 8px;font-size:9px;font-weight:800;border:1px solid transparent;white-space:nowrap;
+  }
+  .status-pill.green{background:var(--green-50);color:var(--green-800);border-color:var(--green-200)}
+  .status-pill.yellow{background:#FEF9C3;color:#854D0E;border-color:#FDE68A}
+  .status-pill.red{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}
+  .status-pill.pink{background:var(--pink-50);color:var(--pink-700);border-color:var(--pink-100)}
+  .capacity-row{
+    display:grid;grid-template-columns:auto minmax(0,1fr);
+    gap:12px;align-items:end;margin:2px 0 9px;
+  }
+  .capacity-main{display:flex;flex-direction:column;gap:1px;min-width:78px}
+  .big-num{font-size:29px;line-height:1;font-weight:800;letter-spacing:-.8px}
+  .capacity-sub{font-size:8.8px;color:var(--muted);font-weight:600}
+  .capacity-bar-wrap{min-width:0;padding-bottom:2px}
+  .capacity-bar{
+    height:11px;border-radius:999px;background:var(--off);
+    border:1px solid var(--line);overflow:hidden;
+  }
+  .capacity-bar-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:var(--green-700);
+    transition:width .65s var(--ease), background .35s var(--ease);
+  }
+  .capacity-bar-fill[data-level="low"]{background:var(--green-700)}
+  .capacity-bar-fill[data-level="mid"]{background:var(--amber)}
+  .capacity-bar-fill[data-level="full"]{background:var(--red)}
+  .capacity-scale{
+    display:flex;justify-content:space-between;
+    font-size:8px;color:var(--muted);font-weight:700;margin-top:3px;
+  }
+  .contam-alert{
+    display:flex;align-items:flex-start;gap:7px;
+    background:var(--pink-50);border:1px solid #F9A8D4;
+    color:var(--pink-700);border-radius:10px;
+    padding:7px 9px;font-size:10px;font-weight:700;line-height:1.35;
+    margin:0 0 9px;
+  }
+  .contam-alert[hidden]{display:none}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .detail-item{
+    background:var(--off);border:1px solid var(--line);border-radius:10px;
+    padding:7px 8px;min-width:0;
+  }
+  .detail-item span{display:block;font-size:8.5px;color:var(--muted);font-weight:700}
+  .detail-item strong{display:block;font-size:11.5px;font-weight:800;margin-top:2px;line-height:1.2}
+  .detail-item small{display:block;font-size:8.3px;color:var(--muted);margin-top:1px;line-height:1.2}
+  .log-box{border-top:1px solid var(--line);margin-top:9px;padding-top:8px}
+  .log-head{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+    margin-bottom:4px;
+  }
+  .log-list{list-style:none;margin:0;padding:0;max-height:82px;overflow-y:auto}
+  .log-item{
+    display:flex;gap:6px;align-items:flex-start;
+    font-size:9.6px;line-height:1.35;padding:3px 0;
+    border-bottom:1px dashed rgba(229,231,235,.9);
+  }
+  .log-item:last-child{border-bottom:none}
+  .log-time{font-size:8.8px;color:var(--muted-2);width:48px;flex-shrink:0;padding-top:1px}
+  .log-item.green{color:var(--green-800)}
+  .log-item.pink{color:var(--pink-700);font-weight:700}
+  .log-item.lora{color:var(--green-800);font-weight:700}
+  /* gallery */
+  .gallery-note{
+    font-size:9.8px;line-height:1.45;color:var(--muted);font-weight:600;
+    background:var(--green-50);border:1px solid var(--green-200);
+    border-radius:10px;padding:7px 9px;margin-bottom:9px;
+  }
+  .gallery-list{display:flex;flex-direction:column;gap:10px}
+  .gallery-empty{
+    border:1.5px dashed var(--green-200);
+    background:var(--green-50);
+    border-radius:14px;
+    padding:20px 14px;
+    text-align:center;color:var(--green-800);
+  }
+  .gallery-empty svg{width:30px;height:30px;margin-bottom:6px;opacity:.85}
+  .gallery-empty strong{display:block;font-size:12px;font-weight:800}
+  .gallery-empty p{margin:4px 0 0;font-size:10px;color:var(--muted);line-height:1.4}
+  .event-card{
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:10px;
+    background:#fff;
+    animation:cardIn .28s var(--ease) both;
+    transition:border-color .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .event-card.contaminated{
+    border-color:#FBCFE8;
+    box-shadow:0 0 0 1px rgba(236,72,153,.07);
+  }
+  .event-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:7px}
+  .event-head-left{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .event-id{
+    display:inline-flex;width:fit-content;
+    background:var(--green-50);border:1px solid var(--green-200);
+    color:var(--green-800);font-size:9px;font-weight:800;
+    padding:2px 6px;border-radius:999px;
+  }
+  .event-time{font-size:9px;color:var(--muted);font-weight:600}
+  .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .photo-frame{
+    position:relative;border-radius:10px;overflow:hidden;
+    border:1px solid var(--line);
+    aspect-ratio:16/10;
+    background:var(--off);
+  }
+  .photo-frame.contam{border-color:#F9A8D4}
+  .photo-frame .photo-svg{width:100%;height:100%;display:block}
+  .photo-frame .photo-svg svg{width:100%;height:100%;display:block}
+  .photo-badge{
+    position:absolute;top:5px;left:5px;z-index:2;
+    background:rgba(5,46,22,.74);color:#fff;
+    font-size:7.8px;font-weight:800;
+    padding:2px 5px;border-radius:999px;
+    backdrop-filter:blur(3px);
+    white-space:nowrap;
+  }
+  .photo-ai{
+    position:absolute;left:5px;bottom:5px;z-index:2;
+    font-size:7.8px;font-weight:800;
+    padding:2px 6px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);
+    white-space:nowrap;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;
+  }
+  .photo-ai.green{color:var(--green-800);border-color:var(--green-200)}
+  .photo-ai.pink{color:var(--pink-700);border-color:#F9A8D4;background:var(--pink-50)}
+  .photo-frame.pending{
+    border-style:dashed;border-color:var(--green-200);
+    background:var(--green-50);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pending-body{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:8px;text-align:center;color:var(--green-800);
+    font-size:9px;font-weight:700;line-height:1.3;
+  }
+  .pending-body svg{width:22px;height:22px;opacity:.8}
+  .event-foot{
+    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin-top:7px;padding-top:6px;border-top:1px solid var(--line);
+    font-size:8.8px;color:var(--muted);font-weight:600;
+  }
+  .event-foot .sync-ok{color:var(--green-800);font-weight:800}
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  /* ============ EXPLORE ============ */
+  .explore-stage-wrap{
+    flex:1;min-height:0;padding:0 12px;
+    display:flex;
+  }
+  #exploreStage{
+    height:100%;
+    cursor:grab;
+    touch-action:none;
+  }
+  #exploreStage.dragging{cursor:grabbing}
+  .orbit-wrap{
+    width:100%;height:100%;
+    transform-style:preserve-3d;
+    transition:transform .24s var(--ease);
+    will-change:transform;
+  }
+  #exploreStage.dragging .orbit-wrap{transition:none}
+  .orbit-toolbar{
+    border-top:1px solid var(--line);
+    padding:10px 14px 11px;
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    flex-shrink:0;
+    background:#fff;
+  }
+  .orbit-toolbar .btn{min-height:34px;padding:7px 10px;font-size:10.5px}
+  .orbit-slider-wrap{display:flex;align-items:center;gap:7px;flex:1;min-width:130px}
+  .orbit-slider-wrap label{font-size:9.5px;font-weight:800;color:var(--muted)}
+  input[type="range"]{
+    width:100%;accent-color:var(--green-700);
+  }
+  .orbit-readout-inline{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .explore-list-panel{display:flex;flex-direction:column;min-height:0}
+  .component-grid{
+    padding:0 14px 8px;
+    display:grid;grid-template-columns:1fr 1fr;gap:9px;
+    overflow-y:auto;flex:1;align-content:start;
+    scrollbar-width:thin;scrollbar-color:#BBF7D0 transparent;
+  }
+  .component-card{
+    display:flex;align-items:center;gap:8px;
+    text-align:left;
+    background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:9px 9px;
+    cursor:pointer;
+    transition:transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease);
+    min-height:58px;
+  }
+  .component-card:hover{
+    transform:translateY(-2px);
+    border-color:var(--green-200);
+    background:var(--green-50);
+    box-shadow:0 5px 14px rgba(5,46,22,.05);
+  }
+  .comp-index{
+    width:27px;height:27px;border-radius:8px;flex-shrink:0;
+    display:grid;place-items:center;
+    background:var(--green-50);border:1px solid var(--green-200);
+    color:var(--green-800);font-size:9.5px;font-weight:800;
+  }
+  .component-card:nth-child(even) .comp-index{background:var(--pink-50);border-color:var(--pink-100);color:var(--pink-700)}
+  .comp-text{min-width:0;flex:1}
+  .comp-text strong{display:block;font-size:10.5px;font-weight:800;line-height:1.2}
+  .comp-text small{display:block;font-size:8.6px;color:var(--muted);line-height:1.3;margin-top:2px}
+  .comp-arrow{color:var(--muted-2);font-weight:800;font-size:12px;flex-shrink:0}
+  .explore-note{
+    border-top:1px solid var(--line);
+    padding:9px 14px 10px;
+    font-size:9.8px;color:var(--muted);line-height:1.4;
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;
+    flex-shrink:0;
+  }
+  .link-btn{
+    border:none;background:none;padding:0;cursor:pointer;
+    color:var(--green-700);font-weight:800;font-size:10px;
+    text-decoration:underline;text-underline-offset:2px;
+  }
+  /* ============ BIN SVG STYLES ============ */
+  .bin-svg text{font-family:var(--font)}
+  .bin-svg .callout{cursor:default}
+  .bin-svg .callout rect{
+    fill:rgba(255,255,255,.9);stroke:#D1FAE5;stroke-width:1;
+    transition:fill .18s var(--ease), stroke .18s var(--ease);
+  }
+  .bin-svg .callout text{font-size:10px;font-weight:700;fill:var(--green-800)}
+  .bin-svg .callout circle{fill:var(--green-700)}
+  .explore-stage .callout{cursor:pointer}
+  .explore-stage .callout:hover rect{fill:#fff;stroke:var(--green-700)}
+  .sim-stage .callout{pointer-events:none}
+  .callout-lines{pointer-events:none}
+  .hotspot{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:transform .18s var(--ease)}
+  .hotspot:hover,.hotspot:focus{transform:scale(1.16)}
+  .hotspot:focus-visible circle:first-child{stroke:var(--pink-500);stroke-width:3}
+  .bin-lid{
+    transform-box:fill-box;
+    transform-origin:96% 88%;
+    transition:transform .55s var(--ease);
+  }
+  .lid-open .bin-lid{transform:rotate(34deg)}
+  .waste-pile{
+    transform-box:fill-box;
+    transform-origin:50% 100%;
+    transform:scaleY(.16);
+    transition:transform .6s var(--ease);
+  }
+  .liquid-group{
+    transform-box:fill-box;
+    transform-origin:50% 100%;
+    transform:scaleY(.18);
+    transition:transform .6s var(--ease);
+  }
+  .piston-group{
+    transition:transform .5s var(--ease);
+  }
+  .pressing .piston-group{transform:translateY(22px)}
+  .spray-mist{opacity:0;transition:opacity .2s var(--ease)}
+  .spraying .spray-mist{opacity:1}
+  .spray-mist circle{transform-box:fill-box;transform-origin:center}
+  .spraying .spray-mist circle{animation:mistPuff .8s var(--ease) both}
+  .drips{opacity:0;transition:opacity .2s var(--ease)}
+  .dripping .drips{opacity:1}
+  .dripping .drips circle{transform-box:fill-box;animation:dropFall .9s linear infinite}
+  .fall-piece{opacity:0;transform-box:fill-box;transform-origin:center}
+  .dropping .falling-waste .fall-piece{animation:fallIn .82s var(--ease) both}
+  .falling-contam .fall-piece{opacity:0}
+  .contamination-scenario.dropping .falling-contam .fall-piece{animation:fallIn .82s var(--ease) both}
+  .camera-flash{opacity:0}
+  .flash-outer .cam-outer .camera-flash{animation:flashPulse .45s ease-out}
+  .flash-inner .cam-inner .camera-flash{animation:flashPulse .45s ease-out}
+  .scan-waves{opacity:0;transition:opacity .2s var(--ease)}
+  .scanning .scan-waves{opacity:1}
+  .scanning .scan-waves path{animation:scanWave .75s ease-out both}
+  .lora-pulse{opacity:0}
+  .lora-sending .lora-pulse{animation:pulseArc .75s ease-out infinite}
+  .contamination-scenario .cutaway-frame{stroke:var(--pink-500) !important;stroke-opacity:.75 !important}
+  .contamination-scenario .tank-bg{fill:#442A22}
+  .sim-stage.sim-paused *{animation-play-state:paused !important}
+  @keyframes fallIn{
+    0%{opacity:0;transform:translateY(-8px) scale(.7)}
+    18%{opacity:1}
+    85%{opacity:1}
+    100%{opacity:0;transform:translateY(130px) scale(1)}
+  }
+  @keyframes dropFall{
+    0%{opacity:0;transform:translateY(0)}
+    15%{opacity:.9}
+    100%{opacity:0;transform:translateY(34px)}
+  }
+  @keyframes mistPuff{
+    0%{opacity:0;transform:translate(0,0) scale(.5)}
+    20%{opacity:.9}
+    100%{opacity:0;transform:translate(34px,-8px) scale(1.8)}
+  }
+  @keyframes flashPulse{
+    0%{opacity:0}
+    25%{opacity:.95}
+    100%{opacity:0}
+  }
+  @keyframes scanWave{
+    0%{opacity:0}
+    30%{opacity:1}
+    100%{opacity:0}
+  }
+  @keyframes pulseArc{
+    0%{opacity:0}
+    35%{opacity:1}
+    100%{opacity:0}
+  }
+  /* ============ MODAL ============ */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(5,46,22,.34);
+    backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    opacity:0;
+    transition:opacity .22s var(--ease);
+  }
+  .modal-overlay[hidden]{display:none}
+  .modal-overlay.open{opacity:1}
+  .modal-card{
+    width:min(880px,100%);
+    max-height:min(660px,92vh);
+    background:#fff;
+    border:1px solid var(--green-200);
+    border-radius:22px;
+    box-shadow:0 24px 70px rgba(5,46,22,.24);
+    display:grid;
+    grid-template-columns:.95fr 1.05fr;
+    overflow:hidden;
+    position:relative;
+    transform:translateY(14px) scale(.975);
+    opacity:0;
+    transition:transform .26s var(--ease), opacity .22s var(--ease);
+  }
+  .modal-overlay.open .modal-card{transform:none;opacity:1}
+  .modal-visual{
+    background:var(--green-50);
+    background-image:radial-gradient(#BBF7D0 1px, transparent 1px);
+    background-size:16px 16px;
+    border-right:1px solid var(--green-200);
+    padding:22px 18px;
+    display:flex;align-items:center;justify-content:center;
+    min-height:280px;
+  }
+  .modal-visual svg{width:100%;height:auto;max-height:330px;display:block}
+  .modal-content{
+    padding:24px 24px 22px 20px;
+    overflow-y:auto;
+  }
+  .modal-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .modal-tags span{
+    display:inline-flex;align-items:center;
+    background:var(--green-50);border:1px solid var(--green-200);
+    color:var(--green-800);font-size:9.5px;font-weight:800;
+    padding:4px 8px;border-radius:999px;
+  }
+  .modal-tags span:last-child{background:var(--pink-50);border-color:var(--pink-100);color:var(--pink-700)}
+  .modal-content h2{
+    margin:0 0 8px;font-size:21px;line-height:1.15;letter-spacing:-.5px;
+  }
+  .modal-content p{
+    margin:0;font-size:12.5px;line-height:1.6;color:#294234;font-weight:500;
+  }
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:13px 0 12px}
+  .chip{
+    background:var(--off);border:1px solid var(--line);
+    border-radius:999px;padding:4px 8px;
+    font-size:10px;font-weight:700;color:var(--green-800);
+  }
+  .modal-note{
+    background:var(--green-50);
+    border:1px solid var(--green-200);
+    border-left:3px solid var(--pink-500);
+    border-radius:12px;
+    padding:10px 12px;
+    font-size:11px;line-height:1.55;color:var(--green-800);font-weight:600;
+  }
+  .modal-close{
+    position:absolute;top:12px;right:12px;z-index:3;
+    width:34px;height:34px;border-radius:50%;
+    background:#fff;border:1px solid var(--line);
+    display:grid;place-items:center;cursor:pointer;
+    font-size:20px;line-height:1;color:var(--muted);
+    transition:background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease);
+  }
+  .modal-close:hover{background:var(--green-50);border-color:var(--green-200);transform:rotate(4deg)}
+  /* scrollbars */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#BBF7D0;border-radius:999px}
+  ::-webkit-scrollbar-track{background:transparent}
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:1120px){
+    body{overflow:auto}
+    .app{height:auto;min-height:100vh;overflow:visible}
+    .topbar{height:auto;min-height:64px;padding:10px 14px;flex-wrap:wrap}
+    .top-meta{display:none}
+    .view{padding:12px}
+    #modeSim.view.active,#modeExplore.view.active{
+      display:flex;flex-direction:column;gap:12px;
+    }
+    .sim-panel{min-height:600px}
+    .sim-stage-wrap{min-height:330px}
+    .dash-panel{height:auto}
+    .dash-scroll{height:auto;overflow:visible}
+    .explore-stage-panel{min-height:560px}
+    #exploreStage{min-height:460px}
+    .explore-list-panel{height:auto}
+    .component-grid{overflow:visible;max-height:none}
+  }
+  @media (max-width:760px){
+    .brand p{display:none}
+    .mode-switch{width:100%;order:3}
+    .mode-btn{flex:1;justify-content:center;padding:9px 8px;font-size:10.5px}
+    .sim-panel{min-height:540px}
+    .step-list{grid-template-columns:1fr}
+    .step-list li:first-child{grid-column:auto}
+    .network-grid{grid-template-columns:1fr}
+    .control-buttons{grid-template-columns:1fr}
+    .detail-grid{grid-template-columns:1fr}
+    .photo-grid{grid-template-columns:1fr}
+    .component-grid{grid-template-columns:1fr}
+    .modal-card{grid-template-columns:1fr;max-height:92vh}
+    .modal-visual{border-right:none;border-bottom:1px solid var(--green-200);min-height:180px;max-height:220px}
+    .modal-visual svg{max-height:180px}
+    .modal-content{padding:18px}
+    .capacity-row{grid-template-columns:1fr;gap:8px}
+    .status-stack{flex-direction:row;align-items:center}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M5 13.5C5 8.8 8.8 5 13.5 5H19V10.5C19 15.2 15.2 19 10.5 19H5V13.5Z" fill="#15803D"/>
+          <path d="M7 17C9.5 14.5 12.8 12.2 17 10.5" stroke="#ECFDF5" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="9" cy="9" r="1.5" fill="#F472B6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Malasa.App</h1>
+        <p>Smart Maggot-Feed Bin &amp; Ecosystem Monitor • Enov KSKM UNEJ 2027</p>
+      </div>
+    </div>
+    <nav class="mode-switch" aria-label="Mode tampilan">
+      <button id="btnModeExplore" class="mode-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+        Eksplorasi Komponen
+      </button>
+      <button id="btnModeSim" class="mode-btn active" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 15V9m5 6V5m5 10v-4"/></svg>
+        Simulasi Terpadu
+      </button>
+    </nav>
+    <div class="top-meta">
+      <span class="pill pill-green"><span class="dot"></span> Hybrid LoRa • Online</span>
+      <span class="pill pill-soft">Pembudidaya &amp; Pengurus RT</span>
+    </div>
+  </header>
+
+  <!-- ================= SIMULASI SPLIT VIEW ================= -->
+  <main id="modeSim" class="view active">
+    <section class="panel sim-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Simulasi Fisik &amp; Proses Internal</div>
+          <h2>Malasa Bin 120 L Komunal</h2>
+        </div>
+        <div class="head-badges">
+          <span class="pill pill-green">Cutaway Internal</span>
+          <span class="pill pill-pink">Malasa Spray Mekanis</span>
+        </div>
+      </div>
+      <div class="sim-stage-wrap">
+        <div id="simStage" class="bin-stage sim-stage">
+          <div class="stage-overlay top-left">MALASA_RT02_01 • Gang Melati RT 02</div>
+          <div class="stage-overlay top-right" id="simLoraBadge">LoRa 923 MHz</div>
+          <div id="simContamBadge" class="stage-alert-pink" hidden>Indikasi Kontaminasi Terdeteksi</div>
+          <div class="stage-caption">
+            <span class="caption-dot" id="simCaptionDot"></span>
+            <span id="simCaption">Siap dijalankan — pilih simulasi di panel kanan.</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-panel">
+        <div class="step-head">
+          <span>Alur Proses Internal • 5 Langkah</span>
+          <span id="simStepStatus" class="step-status">Siap • Idle</span>
+        </div>
+        <ol id="stepList" class="step-list">
+          <li data-step="1">
+            <span class="step-num">1</span>
+            <div class="step-text"><strong>Tutup Terbuka &amp; Spray Mekanis</strong><small>Engsel memicu Malasa Spray — 100% bebas listrik</small></div>
+          </li>
+          <li data-step="2">
+            <span class="step-num">2</span>
+            <div class="step-text"><strong>Kamera 1 • Foto Pembuang</strong><small>ESP32-CAM role “user” mengunggah JPEG via Wi-Fi HTTPS</small></div>
+          </li>
+          <li data-step="3">
+            <span class="step-num">3</span>
+            <div class="step-text"><strong>Input ±2 kg • Filtrasi &amp; Press</strong><small>Mesh stainless 1,5 mm memisahkan padat–cair, piston menekan</small></div>
+          </li>
+          <li data-step="4">
+            <span class="step-num">4</span>
+            <div class="step-text"><strong>Tutup Tertutup • Kamera 2 &amp; Sensor</strong><small>Foto permukaan sampah, HC-SR04 membaca tinggi, LED berubah</small></div>
+          </li>
+          <li data-step="5">
+            <span class="step-num">5</span>
+            <div class="step-text"><strong>Update LoRa &amp; Dasbor</strong><small>Telemetri 923 MHz → Gateway → Cloud Malasa</small></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="dash-panel">
+      <div class="dash-scroll">
+        <!-- RINGKASAN KAWASAN & JARINGAN -->
+        <div class="card network-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Ringkasan Kawasan &amp; Jaringan Hybrid</div>
+              <h3>Ekosistem Malasa • 1 LoRaWAN Gateway</h3>
+            </div>
+            <span class="pill pill-green"><span class="dot"></span> Online</span>
+          </div>
+          <div class="network-grid">
+            <div class="flow" id="networkFlow">
+              <div class="flow-node">
+                <span class="f-ic" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2"><rect x="5" y="7" width="14" height="13" rx="3"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+                </span>
+                <strong>Malasa Bin</strong>
+                <small>LoRa 923 MHz</small>
+              </div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">
+                <span class="f-ic" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2"><path d="M4 20h16M6 20V10m12 10V10M9 20V6m6 14V6M3 10h18l-2-4H5l-2 4Z"/></svg>
+                </span>
+                <strong>Gateway</strong>
+                <small>Rumah Pembudidaya</small>
+              </div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">
+                <span class="f-ic" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2"><path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5-1.5A4 4 0 0 1 17 18H7Z"/></svg>
+                </span>
+                <strong>Cloud Malasa</strong>
+                <small>FastAPI • PostgreSQL</small>
+              </div>
+            </div>
+            <div class="net-side">
+              <div class="mini-stats">
+                <div><span class="stat-label">Tong terpantau</span><strong class="stat-value tnum">2</strong></div>
+                <div><span class="stat-label">Siap angkut</span><strong id="dashReadyCount" class="stat-value tnum">0</strong></div>
+              </div>
+              <div class="bin-mini-list" id="binMiniList"></div>
+              <div class="payload-box">
+                <span>Payload LoRa terakhir</span>
+                <code id="dashTelemetry" class="tnum">{"bin":"MALASA_RT02_01","vol":0,"evt":0,"bat":3.92}</code>
+              </div>
+            </div>
+          </div>
+          <div class="network-foot">
+            <span>Telemetri: LoRa 923 MHz → Gateway → Cloud</span>
+            <span>Foto: Wi-Fi HTTPS POST → S3/Storage (retensi 30 hari)</span>
+          </div>
+        </div>
+
+        <!-- KONTROL SIMULASI -->
+        <div class="card control-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Kontrol Simulasi</div>
+              <h3 id="simControlTitle">Siap dijalankan</h3>
+            </div>
+            <span id="simScenarioPill" class="pill pill-neutral">Idle</span>
+          </div>
+          <div class="control-buttons">
+            <button id="btnSimOrganic" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+              Simulasi Buang Sampah Organik (±2 kg)
+            </button>
+            <button id="btnSimContam" class="btn btn-pink-outline" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 19h18L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+              Simulasi Kontaminasi (Plastik / Jelantah)
+            </button>
+            <button id="btnPause" class="btn btn-soft" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14m8-14v14"/></svg>
+              <span id="btnPauseText">Putar / Jeda Animasi Langkah</span>
+            </button>
+            <button id="btnReset" class="btn btn-ghost" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.5 15A7.5 7.5 0 0 0 18 17.5M18.5 9A7.5 7.5 0 0 0 6 6.5"/></svg>
+              Reset Simulasi
+            </button>
+          </div>
+        </div>
+
+        <!-- TONG AKTIF -->
+        <div class="card active-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Tong Aktif Simulasi</div>
+              <h3>MALASA_RT02_01 <span class="muted-inline">• Gang Melati RT 02</span></h3>
+            </div>
+            <div class="status-stack">
+              <span id="dashStatus" class="status-pill green">AMAN</span>
+              <span id="dashLedPill" class="pill pill-green">LED Hijau</span>
+            </div>
+          </div>
+          <div class="capacity-row">
+            <div class="capacity-main">
+              <span id="dashFillPct" class="big-num tnum">0%</span>
+              <span class="capacity-sub">kapasitas efektif 120 L</span>
+            </div>
+            <div class="capacity-bar-wrap">
+              <div class="capacity-bar"><div id="dashFillBar" class="capacity-bar-fill" data-level="low"></div></div>
+              <div class="capacity-scale"><span>0%</span><span>70%</span><span>85%</span><span>100%</span></div>
+            </div>
+          </div>
+          <div id="dashContamAlert" class="contam-alert" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><path d="M12 3 3 19h18L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+            <span><strong>Indikasi kontaminasi pada siklus terakhir.</strong> AI Camera menandai plastik / minyak jelantah. Sortir sebelum diproses maggot.</span>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span>Beban simulasi</span>
+              <strong id="dashWeight" class="tnum">0.0 kg</strong>
+              <small>±2 kg per siklus (±10% volume)</small>
+            </div>
+            <div class="detail-item">
+              <span>Baterai / Node</span>
+              <strong id="dashBattery" class="tnum">3.92 V</strong>
+              <small>ESP32 + SX1276 • 18650</small>
+            </div>
+            <div class="detail-item">
+              <span>Prediksi penuh</span>
+              <strong id="dashPrediction" class="tnum">±10 siklus</strong>
+              <small id="dashPredictionSmall">±20 kg lagi</small>
+            </div>
+            <div class="detail-item">
+              <span>Smart routing</span>
+              <strong id="dashRouting">Rute reguler</strong>
+              <small id="dashRoutingSmall">RT03_02 (42%) → RT02_01</small>
+            </div>
+          </div>
+          <div class="log-box">
+            <div class="log-head">
+              <span>Log Aktivitas Node</span>
+              <span id="dashEventCount" class="tnum">0 event • 0 kontaminasi</span>
+            </div>
+            <ul id="dashLogList" class="log-list"></ul>
+          </div>
+        </div>
+
+        <!-- GALERI DUAL CAMERA -->
+        <div class="card gallery-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Galeri Bukti Dual-Camera</div>
+              <h3>2 foto per pembuangan • retensi 30 hari</h3>
+            </div>
+            <span class="pill pill-soft">pg_cron 02.00</span>
+          </div>
+          <div class="gallery-note">
+            PostgreSQL menyimpan metadata; file JPEG di Object Storage dengan lifecycle 30 hari.
+            <strong>AI Contamination Check</strong> menandai plastik / minyak jelantah pada kedua foto bukti.
+          </div>
+          <div id="galleryList" class="gallery-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= EKSPLORASI KOMPONEN ================= -->
+  <main id="modeExplore" class="view">
+    <section class="panel explore-stage-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Eksplorasi &amp; Inspeksi Komponen</div>
+          <h2>Malasa Bin 120 L Komunal</h2>
+        </div>
+        <div class="head-badges">
+          <span class="pill pill-green">Orbit 3D</span>
+          <span class="pill pill-soft">Klik komponen</span>
+        </div>
+      </div>
+      <div class="explore-stage-wrap">
+        <div id="exploreStage" class="bin-stage explore-stage">
+          <div id="exploreOrbit" class="orbit-wrap"></div>
+          <div class="stage-overlay top-left">Seret untuk memutar • scroll untuk zoom</div>
+          <div class="stage-overlay top-right" id="orbitReadout">Rotasi -8° • 100%</div>
+        </div>
+      </div>
+      <div class="orbit-toolbar">
+        <button id="btnZoomOut" class="btn btn-ghost" type="button" aria-label="Zoom out">− Zoom</button>
+        <button id="btnZoomIn" class="btn btn-ghost" type="button" aria-label="Zoom in">+ Zoom</button>
+        <div class="orbit-slider-wrap">
+          <label for="orbitSlider">Zoom</label>
+          <input id="orbitSlider" type="range" min="0.78" max="1.4" step="0.01" value="1">
+        </div>
+        <button id="btnOrbitReset" class="btn btn-soft" type="button">Reset Sudut</button>
+        <span class="orbit-readout-inline" id="orbitAngleInline">Rotasi Y -8°</span>
+      </div>
+    </section>
+
+    <section class="panel explore-list-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Inspeksi 8 Komponen Utama</div>
+          <h2>Komponen Malasa Bin</h2>
+        </div>
+        <span class="pill pill-soft">120 L • Komunal</span>
+      </div>
+      <div id="componentGrid" class="component-grid"></div>
+      <div class="explore-note">
+        <span>Klik komponen pada tong atau daftar untuk membuka panel inspeksi teknis.</span>
+        <button id="btnToSimFromExplore" class="link-btn" type="button">Buka Simulasi Terpadu →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= MODAL INSPEKSI ================= -->
+<div id="modalOverlay" class="modal-overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button id="modalClose" class="modal-close" type="button" aria-label="Tutup panel inspeksi">×</button>
+    <div class="modal-visual" id="modalVisual"></div>
+    <div class="modal-content">
+      <div class="modal-tags">
+        <span id="modalIndex">Komponen 01/08</span>
+        <span id="modalLocation">Lokasi</span>
+      </div>
+      <h2 id="modalTitle">Nama Komponen</h2>
+      <p id="modalDesc"></p>
+      <div id="modalChips" class="chip-row"></div>
+      <div class="modal-note" id="modalNote"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     CONSTANTS & HELPERS
+     ========================================================= */
+  const FILL_PER_CYCLE = 10;      // +10% per ±2 kg (estimasi padat 20 kg / 120 L pasca-press)
+  const KG_PER_CYCLE = 2;
+  const EFFECTIVE_KG_FULL = 20;
+  const BIN_ID = 'MALASA_RT02_01';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const pad2 = n => String(n).padStart(2, '0');
+
+  function fmtTime(d = new Date()) {
+    return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function fmtDateTime(d) {
+    const date = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return `${date} • ${time}`;
+  }
+  function fmtDate(d) {
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  /* =========================================================
+     COMPONENT DATA & VISUALS
+     ========================================================= */
+  const COMPONENT_ORDER = ['lid', 'spray', 'piston', 'mesh', 'bottom', 'sensor', 'cameras', 'brain'];
+
+  const COMPONENTS = {
+    lid: {
+      short: 'Tutup + Filter Karbon',
+      shortLoc: 'Atap tong — seal EPDM & filter bau',
+      name: 'Tutup Tong, Seal EPDM & Filter Karbon Aktif',
+      location: 'Bagian atas tong — menutup rapat kompartemen atas',
+      desc: 'Menutup rapat kompartemen sampah organik dan menekan bau. Dilengkapi seal EPDM untuk mencegah rembesan lindi serta unit filter karbon aktif terintegrasi (Integrated Carbon Filter Unit) yang menyerap bau sebelum udara keluar. Engsel tutup juga menjadi pemicu mekanis bagi Malasa Spray dan sinyal buka-tutup ke limit switch.',
+      chips: ['Seal EPDM', 'Filter karbon aktif', 'Engsel mekanis', 'Limit switch'],
+      note: 'Saat tutup dibuka, limit/reed switch mengirim sinyal LOW ke ESP32 untuk memicu Kamera 1 dan Malasa Spray. Saat ditutup, sistem memicu Kamera 2 dan pembacaan HC-SR04.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="38" y="86" width="244" height="46" rx="20" fill="#166534" stroke="#052E16" stroke-width="3"/>
+        <rect x="54" y="126" width="212" height="10" rx="5" fill="#111827"/>
+        <rect x="114" y="62" width="88" height="16" rx="8" fill="#052E16"/>
+        <rect x="188" y="66" width="62" height="26" rx="8" fill="#1F2937" stroke="#052E16" stroke-width="2"/>
+        <g fill="#86EFAC" opacity=".85">
+          <circle cx="200" cy="75" r="2"/><circle cx="212" cy="75" r="2"/><circle cx="224" cy="75" r="2"/><circle cx="236" cy="75" r="2"/>
+          <circle cx="200" cy="84" r="2"/><circle cx="212" cy="84" r="2"/><circle cx="224" cy="84" r="2"/><circle cx="236" cy="84" r="2"/>
+        </g>
+        <circle cx="274" cy="108" r="9" fill="#F472B6" stroke="#DB2777" stroke-width="2"/>
+        <path d="M274 117 C286 134 270 154 248 166" stroke="#F472B6" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+        <path d="M132 148 Q160 166 188 148" stroke="#BBF7D0" stroke-width="3" stroke-linecap="round"/>
+        <text x="54" y="164" font-size="10" font-weight="700" fill="#166534">Seal EPDM</text>
+        <text x="190" y="112" font-size="10" font-weight="700" fill="#052E16">Filter Karbon</text>
+        <text x="132" y="188" font-size="9" font-weight="700" fill="#4B6355">Tutup + engsel mekanis</text>
+      </svg>`
+    },
+    spray: {
+      short: 'Malasa Spray',
+      shortLoc: 'Engsel tutup — semprot mekanis',
+      name: 'Malasa Spray (Mekanisme Semprot Otomatis)',
+      location: 'Bibir atas / area engsel tutup tong',
+      desc: 'Mekanisme semprot eco-enzyme penetral bau yang terhubung secara mekanis melalui tuas dan kawat sling ke engsel tutup tong. Saat tutup dibuka, gerakan engsel langsung mengaktifkan semprotan — bekerja 100% bebas listrik dan tidak memerlukan kode mikrokontroler tambahan.',
+      chips: ['Aktuator mekanis', 'Kawat sling & tuas', 'Eco-enzyme', '100% bebas listrik'],
+      note: 'Catatan mekanis Malasa Spray: aktuator semprotan terhubung secara mekanis ke engsel tutup tong, sehingga tetap bekerja meskipun baterai/node dalam kondisi low-power.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M262 54 L262 104" stroke="#166534" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="262" cy="52" r="8" fill="#F472B6" stroke="#DB2777" stroke-width="2"/>
+        <path d="M262 104 C236 130 166 124 108 146" stroke="#F472B6" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>
+        <rect x="62" y="138" width="58" height="24" rx="10" fill="#166534" stroke="#052E16" stroke-width="2"/>
+        <path d="M58 150 L22 150" stroke="#052E16" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="20" cy="150" r="7" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+        <g fill="#F472B6">
+          <circle cx="14" cy="138" r="4" opacity=".85"/>
+          <circle cx="2" cy="150" r="3" opacity=".6"/>
+          <circle cx="16" cy="164" r="3.5" opacity=".7"/>
+          <circle cx="-6" cy="138" r="2.5" opacity=".45"/>
+        </g>
+        <text x="104" y="188" font-size="10" font-weight="700" fill="#166534">Nozzle + eco-enzyme mist</text>
+        <text x="200" y="44" font-size="9" font-weight="700" fill="#BE185D">Tuas engsel</text>
+      </svg>`
+    },
+    piston: {
+      short: 'Piston / French Press',
+      shortLoc: 'Tengah kompartemen — pelat tekan',
+      name: 'Tuas Piston / French Press',
+      location: 'Tengah kompartemen atas — pelat tekan sampah organik',
+      desc: 'Tuas piston / French Press berupa pelat tekan stainless yang dioperasikan lewat tuas di bagian atas. Menekan sampah organik padat ±2 kg di kompartemen atas agar volume lebih padat, mempercepat pemisahan cairan lindi, dan memperpanjang kapasitas tampung 120 L.',
+      chips: ['Tuas T-handle', 'Pelat tekan stainless', 'Pemadatan ±2 kg', 'Mempercepat filtrasi'],
+      note: 'Piston membantu proses filtrasi dan pemadatan; cairan yang terperas menetes melewati mesh stainless 1,5 mm menuju tangki lindi/POC di kompartemen bawah.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="138" y="30" width="44" height="14" rx="7" fill="#334155"/>
+        <rect x="155" y="44" width="10" height="96" rx="5" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+        <ellipse cx="160" cy="146" rx="62" ry="12" fill="#94A3B8" stroke="#475569" stroke-width="3"/>
+        <ellipse cx="160" cy="142" rx="56" ry="8" fill="#E2E8F0" opacity=".8"/>
+        <path d="M88 178 Q160 128 232 178 Z" fill="#31401F"/>
+        <path d="M104 178 q26 -28 56 -14 q-22 24 -56 14z" fill="#65A30D"/>
+        <path d="M172 166 q24 -18 44 6 q-22 14 -44 -6z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+        <path d="M124 58 L124 84 M112 72 L124 84 L136 72" stroke="#EC4899" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="200" y="80" font-size="10" font-weight="700" fill="#BE185D">Tekan turun</text>
+        <text x="70" y="204" font-size="10" font-weight="700" fill="#166534">Pelat tekan + sampah organik</text>
+      </svg>`
+    },
+    mesh: {
+      short: 'Mesh 1.5 mm & Kompartemen Atas',
+      shortLoc: 'Dasar kompartemen atas — pemisah',
+      name: 'Kompartemen Atas & Mesh Stainless Steel 1,5 mm',
+      location: 'Dasar kompartemen atas — pemisah padatan dan cairan',
+      desc: 'Kompartemen atas menampung sampah organik padat. Di dasarnya terdapat mesh stainless steel perforasi 1,5 mm yang memisahkan padatan dan cairan: cairan lindi menetes ke tangki bawah, sedangkan padatan tetap di atas untuk diambil pembudidaya maggot.',
+      chips: ['Stainless 1,5 mm', 'Pemisah padat–cair', 'Kompartemen atas', 'Drainase gravitasi'],
+      note: 'Mesh 1,5 mm menjaga padatan organik tetap di kompartemen atas sementara lindi/POC mengalir ke kompartemen bawah. Piston press membantu mempercepat proses ini.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="46" y="44" width="228" height="72" rx="16" fill="#173324" stroke="#166534" stroke-width="3"/>
+        <path d="M72 100 q28 -34 60 -18 q-24 28 -60 18z" fill="#65A30D"/>
+        <path d="M156 88 q26 -20 48 4 q-24 18 -48 -4z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+        <circle cx="128" cy="98" r="12" fill="#EF4444"/>
+        <circle cx="222" cy="96" r="11" fill="#F97316"/>
+        <rect x="42" y="118" width="236" height="18" rx="9" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+        <g fill="#64748B">
+          <circle cx="64" cy="127" r="2"/><circle cx="82" cy="127" r="2"/><circle cx="100" cy="127" r="2"/><circle cx="118" cy="127" r="2"/><circle cx="136" cy="127" r="2"/>
+          <circle cx="154" cy="127" r="2"/><circle cx="172" cy="127" r="2"/><circle cx="190" cy="127" r="2"/><circle cx="208" cy="127" r="2"/><circle cx="226" cy="127" r="2"/><circle cx="244" cy="127" r="2"/>
+        </g>
+        <g fill="#F59E0B">
+          <circle cx="118" cy="152" r="4"/>
+          <circle cx="150" cy="164" r="3.5"/>
+          <circle cx="194" cy="156" r="4"/>
+          <circle cx="222" cy="170" r="3"/>
+        </g>
+        <path d="M72 142 L72 166 M66 160 L72 166 L78 160 M246 142 L246 166 M240 160 L246 166 L252 160" stroke="#CA8A04" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="102" y="204" font-size="10" font-weight="700" fill="#166534">Mesh stainless 1,5 mm • lindi menetes</text>
+      </svg>`
+    },
+    bottom: {
+      short: 'Tangki POC + Tap',
+      shortLoc: 'Kompartemen bawah — lindi/POC',
+      name: 'Kompartemen Bawah / Tangki Air Lindi (POC) & Keran Pembuangan',
+      location: 'Kompartemen bawah — penampung lindi/POC',
+      desc: 'Menampung cairan hasil filtrasi sampah organik. Dilengkapi keran panen POC (POC Harvest Tap) dengan ring pelindung eksternal tahan air agar mudah diambil pembudidaya maggot. Cairan dapat dimanfaatkan sebagai Pupuk Organik Cair setelah diproses.',
+      chips: ['Tangki lindi', 'POC Harvest Tap', 'Protective ring', 'Pupuk Organik Cair'],
+      note: 'Cairan dari kompartemen atas menetes melewati mesh 1,5 mm dan terkumpul di tangki bawah. Keran POC memudahkan panen tanpa membongkar tong.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="58" y="42" width="204" height="126" rx="18" fill="#3B2A18" stroke="#166534" stroke-width="3"/>
+        <rect x="64" y="88" width="192" height="74" rx="12" fill="#D97706" opacity=".8"/>
+        <rect x="64" y="88" width="192" height="10" rx="5" fill="#FBBF24" opacity=".55"/>
+        <g fill="#FDE68A" opacity=".75">
+          <circle cx="96" cy="120" r="3"/><circle cx="126" cy="140" r="2.5"/><circle cx="168" cy="114" r="3"/><circle cx="206" cy="138" r="2.5"/><circle cx="230" cy="118" r="2"/>
+        </g>
+        <path d="M190 168 L190 190 L154 190" stroke="#166534" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="190" cy="176" r="16" fill="none" stroke="#86EFAC" stroke-width="3"/>
+        <rect x="128" y="184" width="34" height="12" rx="6" fill="#EC4899" stroke="#BE185D" stroke-width="2"/>
+        <text x="80" y="204" font-size="10" font-weight="700" fill="#166534">POC Harvest Tap + protective ring</text>
+        <text x="86" y="76" font-size="10" font-weight="700" fill="#FDE68A">Tangki lindi / POC</text>
+      </svg>`
+    },
+    sensor: {
+      short: 'HC-SR04 & Limit Switch',
+      shortLoc: 'Plafon dalam & tutup — sensor jarak',
+      name: 'Sensor Jarak Ultrasonik (HC-SR04) & Saklar Pemicu Tutup',
+      location: 'Plafon dalam kompartemen atas + limit/reed switch tutup',
+      desc: 'Sensor ultrasonik HC-SR04 membaca jarak permukaan sampah dari tutup (tinggi efektif 75 cm) untuk menghitung persentase kapasitas. Limit/reed switch mendeteksi tutup terbuka/tertutup (LOW = terbuka) sebagai pemicu kamera, spray mekanis, dan telemetri.',
+      chips: ['HC-SR04', 'Limit / Reed Switch', 'MAX_DEPTH 75 cm', 'Trigger buka-tutup'],
+      note: 'Firmware malasa_bin_lora.ino membaca HC-SR04 pada pin TRIG 5 / ECHO 18 dan limit switch pin 26; hasilnya dikirim sebagai telemetri volume melalui LoRa 923 MHz.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="46" y="54" width="130" height="58" rx="12" fill="#166534" stroke="#052E16" stroke-width="3"/>
+        <circle cx="86" cy="84" r="18" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+        <circle cx="136" cy="84" r="18" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+        <circle cx="86" cy="84" r="8" fill="#64748B"/>
+        <circle cx="136" cy="84" r="8" fill="#64748B"/>
+        <path d="M72 126 Q111 148 150 126" stroke="#EC4899" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <path d="M58 140 Q111 174 164 140" stroke="#F472B6" stroke-width="2" opacity=".65" stroke-dasharray="4 4"/>
+        <rect x="206" y="58" width="62" height="30" rx="8" fill="#F8FAF9" stroke="#166534" stroke-width="2.5"/>
+        <rect x="218" y="66" width="38" height="14" rx="7" fill="#ECFDF5" stroke="#BBF7D0"/>
+        <circle cx="250" cy="104" r="9" fill="#F472B6"/>
+        <path d="M250 104 C266 112 266 126 250 134" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="62" y="190" font-size="10" font-weight="700" fill="#166534">HC-SR04 • ukur tinggi sampah</text>
+        <text x="204" y="48" font-size="9.5" font-weight="700" fill="#166534">Reed / limit switch</text>
+      </svg>`
+    },
+    cameras: {
+      short: 'Dual ESP32-CAM',
+      shortLoc: 'Luar & dalam — foto pembuang + sampah',
+      name: 'Modul Dual-Camera ESP32-CAM (Pembuang & Permukaan Sampah)',
+      location: 'Kamera luar (pembuang) & kamera dalam (permukaan sampah)',
+      desc: 'Dua modul ESP32-CAM OV2640: Kamera Luar (role “user”) memotret pembuang saat tutup dibuka; Kamera Dalam (role “waste”) memotret permukaan sampah saat tutup ditutup. Keduanya bangun dari deep sleep, mengambil JPEG, dan mengunggah via Wi-Fi HTTPS ke Backend API untuk AI Contamination Check.',
+      chips: ['Dual ESP32-CAM OV2640', 'Role user / waste', 'Deep sleep', 'Wi-Fi HTTPS POST'],
+      note: 'Setiap event pembuangan menghasilkan 2 foto bukti (photo_user_url & photo_waste_url) yang tersimpan di Object Storage dengan retensi otomatis 30 hari.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="28" y="56" width="112" height="78" rx="14" fill="#1F2937" stroke="#052E16" stroke-width="3"/>
+        <circle cx="84" cy="94" r="22" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+        <circle cx="84" cy="94" r="10" fill="#334155"/>
+        <circle cx="118" cy="72" r="5" fill="#FDE047"/>
+        <rect x="180" y="56" width="112" height="78" rx="14" fill="#166534" stroke="#052E16" stroke-width="3"/>
+        <circle cx="236" cy="94" r="22" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+        <circle cx="236" cy="94" r="10" fill="#334155"/>
+        <circle cx="270" cy="72" r="5" fill="#FDE047"/>
+        <path d="M42 70 V62 H50 M126 70 V62 H118 M42 120 V128 H50 M126 120 V128 H118" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M194 70 V62 H202 M278 70 V62 H270 M194 120 V128 H202 M278 120 V128 H270" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="54" y="166" font-size="10" font-weight="700" fill="#166534">CAM 1 • Pembuang</text>
+        <text x="204" y="166" font-size="10" font-weight="700" fill="#166534">CAM 2 • Permukaan</text>
+        <text x="78" y="190" font-size="9" font-weight="700" fill="#BE185D">AI Contamination Check</text>
+      </svg>`
+    },
+    brain: {
+      short: 'ESP32 + LoRa + LED',
+      shortLoc: 'Modul IoT — telemetri & indikator',
+      name: 'ESP32 + LoRa SX1276 + Antena + Indikator LED',
+      location: 'Kotak kedap air di sisi tong — modul IoT & antena eksternal',
+      desc: 'Otak node: ESP32 + LoRa SX1276 (923 MHz AS923) mengirim telemetri volume/baterai ke LoRaWAN Gateway di rumah pembudidaya. Indikator LED Hijau/Kuning/Merah menandai kapasitas (<70%, 70–89%, ≥90%). Dilengkapi antena eksternal tahan air dan kotak baterai 18650.',
+      chips: ['ESP32 + SX1276', 'LoRa 923 MHz', 'LED 3 warna', 'Baterai 18650', 'Antena eksternal'],
+      note: 'Telemetri LoRa hemat daya untuk area permukiman; foto bukti tetap dikirim lewat Wi-Fi HTTPS agar tidak membebani jalur LoRa.',
+      visual: `<svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="38" y="58" width="148" height="112" rx="14" fill="#166534" stroke="#052E16" stroke-width="3"/>
+        <rect x="70" y="82" width="74" height="42" rx="6" fill="#052E16"/>
+        <path d="M82 92h50M82 102h50M82 112h32" stroke="#86EFAC" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="56" cy="78" r="6" fill="#22C55E"/>
+        <circle cx="56" cy="98" r="6" fill="#FACC15"/>
+        <circle cx="56" cy="118" r="6" fill="#EF4444"/>
+        <rect x="222" y="42" width="14" height="104" rx="7" fill="#334155"/>
+        <circle cx="229" cy="40" r="8" fill="#F472B6" stroke="#DB2777" stroke-width="2"/>
+        <path d="M246 44 Q266 58 246 72 M252 34 Q280 58 252 82" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+        <rect x="42" y="172" width="144" height="26" rx="8" fill="#F8FAF9" stroke="#166534" stroke-width="2"/>
+        <rect x="58" y="178" width="38" height="14" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+        <rect x="104" y="178" width="38" height="14" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+        <text x="196" y="184" font-size="9.5" font-weight="700" fill="#166534">Baterai 18650</text>
+        <text x="52" y="48" font-size="9.5" font-weight="700" fill="#166534">ESP32 + LoRa SX1276</text>
+      </svg>`
+    }
+  };
+
+  /* =========================================================
+     BIN SVG BUILDER
+     ========================================================= */
+  function binSVG(prefix, interactive = false) {
+    const p = prefix;
+    const calloutAttrs = (comp, label) => interactive
+      ? `data-comp="${comp}" tabindex="0" role="button" aria-label="Inspeksi ${label}"`
+      : '';
+    const call = (comp, x, y, w, label) => `
+      <g transform="translate(${x} ${y})">
+        <g class="callout" ${calloutAttrs(comp, label)}>
+          <rect x="0" y="-13" width="${w}" height="24" rx="12"/>
+          <circle cx="11" cy="-1" r="3.5"/>
+          <text x="20" y="3">${label}</text>
+        </g>
+      </g>`;
+    const hot = (comp, x, y, label) => interactive ? `
+      <g transform="translate(${x} ${y})">
+        <g class="hotspot" data-comp="${comp}" tabindex="0" role="button" aria-label="Inspeksi ${label}">
+          <circle r="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+          <circle r="6" fill="#15803D"/>
+          <path d="M-3 0 H3 M0 -3 V3" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          <title>${label}</title>
+        </g>
+      </g>` : '';
+
+    return `
+    <svg class="bin-svg" viewBox="0 -55 640 635" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Malasa Bin 120 L komunal">
+      <defs>
+        <linearGradient id="${p}-bodyGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1E7A45"/>
+          <stop offset=".55" stop-color="#166534"/>
+          <stop offset="1" stop-color="#0F4C2A"/>
+        </linearGradient>
+        <linearGradient id="${p}-lidGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#22A35A"/>
+          <stop offset="1" stop-color="#166534"/>
+        </linearGradient>
+        <linearGradient id="${p}-tankGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4A3218"/>
+          <stop offset="1" stop-color="#2C1D0E"/>
+        </linearGradient>
+        <pattern id="${p}-meshDots" width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="3.5" cy="3.5" r="1.25" fill="#64748B"/>
+        </pattern>
+        <pattern id="${p}-carbonDots" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#86EFAC"/>
+        </pattern>
+        <clipPath id="${p}-topClip"><rect x="225" y="200" width="190" height="186" rx="14"/></clipPath>
+        <clipPath id="${p}-tankClip"><rect x="225" y="404" width="190" height="84" rx="14"/></clipPath>
+        <filter id="${p}-shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#052E16" flood-opacity=".12"/>
+        </filter>
+      </defs>
+
+      <!-- ground shadow -->
+      <ellipse cx="320" cy="536" rx="188" ry="18" fill="#052E16" opacity=".10"/>
+
+      <!-- casters -->
+      <g>
+        <circle cx="232" cy="512" r="22" fill="#1F2937"/>
+        <circle cx="232" cy="512" r="12" fill="#475569"/>
+        <circle cx="232" cy="512" r="4" fill="#CBD5E1"/>
+        <circle cx="408" cy="512" r="22" fill="#1F2937"/>
+        <circle cx="408" cy="512" r="12" fill="#475569"/>
+        <circle cx="408" cy="512" r="4" fill="#CBD5E1"/>
+        <circle cx="252" cy="500" r="15" fill="#111827" opacity=".55"/>
+        <circle cx="388" cy="500" r="15" fill="#111827" opacity=".55"/>
+      </g>
+
+      <!-- body -->
+      <rect x="186" y="151" width="280" height="354" rx="28" fill="#052E16" opacity=".14"/>
+      <rect class="bin-body" x="180" y="145" width="280" height="360" rx="28" fill="url(#${p}-bodyGrad)" stroke="#0B3B21" stroke-width="2.5" filter="url(#${p}-shadow)"/>
+      <rect x="189" y="155" width="17" height="340" rx="8.5" fill="#FFFFFF" opacity=".10"/>
+
+      <!-- top compartment background -->
+      <rect x="225" y="200" width="190" height="188" rx="14" fill="#173324"/>
+      <rect x="228" y="203" width="184" height="182" rx="12" fill="#1C3A29"/>
+
+      <!-- waste pile (scales) -->
+      <g id="${p}-wastePile" class="waste-pile">
+        <path d="M245 386 Q270 300 320 264 Q370 300 395 386 Z" fill="#31401F" opacity=".96"/>
+        <path d="M270 370 q-18 -18 4 -30 q20 6 18 28 z" fill="#4D7C0F"/>
+        <path d="M292 354 q10 -24 30 -10 q-12 8 -10 22 q-12 2 -20 -12z" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
+        <path d="M342 344 l24 8 -14 20 z" fill="#F97316"/>
+        <path d="M342 344 l6 -12 6 8 8 -9 4 13 z" fill="#4D7C0F"/>
+        <circle cx="322" cy="362" r="11" fill="#EF4444"/>
+        <circle cx="319" cy="358" r="3" fill="#FCA5A5"/>
+        <path d="M352 370 q18 -20 36 -4 q-10 18 -36 4z" fill="#86EFAC"/>
+        <ellipse cx="278" cy="374" rx="15" ry="7" fill="#92400E"/>
+        <ellipse cx="348" cy="380" rx="18" ry="8" fill="#78350F"/>
+        <path d="M304 380 q12 -16 26 0 q-12 8 -26 0z" fill="#F8FAF9" opacity=".85"/>
+        <path d="M366 348 q10 -14 22 -2 q-10 12 -22 2z" fill="#FB923C"/>
+      </g>
+
+      <!-- falling organic waste -->
+      <g clip-path="url(#${p}-topClip)" class="falling-waste">
+        <g class="fall-piece" style="animation-delay:0ms">
+          <path d="M278 206 q-14 -10 2 -20 q14 4 12 20z" fill="#65A30D"/>
+        </g>
+        <g class="fall-piece" style="animation-delay:70ms">
+          <path d="M300 204 q10 -20 28 -8 q-10 8 -8 18 q-12 2 -20 -10z" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
+        </g>
+        <g class="fall-piece" style="animation-delay:130ms">
+          <path d="M330 206 l22 8 -12 18 z" fill="#F97316"/>
+        </g>
+        <g class="fall-piece" style="animation-delay:190ms">
+          <circle cx="356" cy="214" r="10" fill="#EF4444"/>
+        </g>
+        <g class="fall-piece" style="animation-delay:250ms">
+          <path d="M274 222 q16 -16 30 -2 q-12 14 -30 2z" fill="#86EFAC"/>
+        </g>
+        <g class="fall-piece" style="animation-delay:310ms">
+          <ellipse cx="338" cy="226" rx="14" ry="7" fill="#92400E"/>
+        </g>
+      </g>
+
+      <!-- falling contaminants (hanya saat skenario kontaminasi) -->
+      <g clip-path="url(#${p}-topClip)" class="falling-contam">
+        <g class="fall-piece" style="animation-delay:40ms">
+          <rect x="300" y="204" width="14" height="34" rx="5" fill="#38BDF8" stroke="#0284C7" stroke-width="1.5" transform="rotate(-10 307 221)"/>
+          <rect x="304" y="198" width="7" height="7" rx="2" fill="#0284C7"/>
+        </g>
+        <g class="fall-piece" style="animation-delay:180ms">
+          <rect x="342" y="202" width="24" height="32" rx="6" fill="#FACC15" stroke="#CA8A04" stroke-width="2" transform="rotate(12 354 218)"/>
+          <rect x="348" y="196" width="12" height="7" rx="2" fill="#854D0E"/>
+          <rect x="342" y="206" width="34" height="40" rx="6" fill="none" stroke="#EC4899" stroke-width="2.5" stroke-dasharray="5 4"/>
+        </g>
+      </g>
+
+      <!-- mesh separator -->
+      <rect x="220" y="388" width="200" height="14" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+      <rect x="224" y="391" width="192" height="8" rx="4" fill="url(#${p}-meshDots)"/>
+
+      <!-- bottom tank -->
+      <rect class="tank-bg" x="225" y="404" width="190" height="84" rx="14" fill="url(#${p}-tankGrad)" stroke="#0B3B21" stroke-width="2"/>
+      <g clip-path="url(#${p}-tankClip)">
+        <g id="${p}-liquidGroup" class="liquid-group">
+          <rect x="230" y="412" width="180" height="72" fill="#D97706" opacity=".78"/>
+          <rect x="230" y="412" width="180" height="7" fill="#FBBF24" opacity=".55"/>
+          <circle cx="270" cy="462" r="3" fill="#FDE68A" opacity=".7"/>
+          <circle cx="340" cy="470" r="2.5" fill="#FDE68A" opacity=".6"/>
+          <circle cx="370" cy="448" r="2" fill="#FDE68A" opacity=".7"/>
+        </g>
+      </g>
+
+      <!-- drips -->
+      <g class="drips">
+        <circle class="drop" cx="268" cy="408" r="3" fill="#F59E0B" style="animation-delay:0ms"/>
+        <circle class="drop" cx="300" cy="408" r="2.6" fill="#FBBF24" style="animation-delay:160ms"/>
+        <circle class="drop" cx="334" cy="408" r="3" fill="#F59E0B" style="animation-delay:320ms"/>
+        <circle class="drop" cx="366" cy="408" r="2.4" fill="#FBBF24" style="animation-delay:470ms"/>
+        <path d="M250 406 V414 M290 406 V412 M320 406 V416 M352 406 V412 M382 406 V414" stroke="#F59E0B" stroke-width="2" opacity=".7"/>
+      </g>
+
+      <!-- cutaway frame -->
+      <rect class="cutaway-frame" x="220" y="195" width="200" height="296" rx="18" fill="none" stroke="#052E16" stroke-opacity=".38" stroke-width="2"/>
+
+      <!-- piston -->
+      <g id="${p}-pistonGroup" class="piston-group">
+        <rect x="292" y="64" width="56" height="12" rx="6" fill="#334155"/>
+        <rect x="316" y="76" width="8" height="256" rx="4" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
+        <ellipse cx="320" cy="334" rx="44" ry="9" fill="#94A3B8" stroke="#475569" stroke-width="2.5"/>
+        <ellipse cx="320" cy="331" rx="38" ry="6" fill="#E2E8F0" opacity=".75"/>
+      </g>
+
+      <!-- body text -->
+      <text x="320" y="181" text-anchor="middle" font-size="17" font-weight="800" fill="#ECFDF5" letter-spacing="-.3">Malasa.App</text>
+      <text x="426" y="181" text-anchor="middle" font-size="8" font-weight="800" fill="#BBF7D0">120 L</text>
+
+      <!-- LED indicator panel -->
+      <rect x="192" y="214" width="20" height="46" rx="10" fill="#052E16" stroke="#0B3B21"/>
+      <circle id="${p}-ledGreen" cx="202" cy="226" r="4" fill="#22C55E"/>
+      <circle id="${p}-ledYellow" cx="202" cy="238" r="4" fill="#FACC15" opacity=".22"/>
+      <circle id="${p}-ledRed" cx="202" cy="250" r="4" fill="#EF4444" opacity=".22"/>
+
+      <!-- outer camera -->
+      <g class="cam-outer">
+        <rect x="195" y="161" width="18" height="13" rx="4" fill="#0F172A"/>
+        <circle cx="204" cy="167.5" r="4" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+        <circle cx="204" cy="167.5" r="1.6" fill="#334155"/>
+        <circle class="camera-flash" cx="204" cy="167.5" r="18" fill="#FEF08A"/>
+      </g>
+
+      <!-- inner camera + HC-SR04 -->
+      <g class="cam-inner">
+        <rect x="392" y="218" width="20" height="14" rx="4" fill="#0F172A" transform="rotate(14 402 225)"/>
+        <circle cx="403" cy="226" r="4.4" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+        <circle class="camera-flash" cx="403" cy="226" r="18" fill="#FEF08A"/>
+      </g>
+      <g>
+        <circle cx="366" cy="208" r="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+        <circle cx="380" cy="208" r="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+        <circle cx="366" cy="208" r="2.2" fill="#64748B"/>
+        <circle cx="380" cy="208" r="2.2" fill="#64748B"/>
+      </g>
+      <g class="scan-waves" fill="none" stroke="#F472B6" stroke-width="2" stroke-linecap="round">
+        <path d="M346 222 Q373 240 400 222" style="animation-delay:0ms"/>
+        <path d="M334 232 Q373 260 412 232" style="animation-delay:110ms" opacity=".8"/>
+        <path d="M322 242 Q373 280 424 242" style="animation-delay:220ms" opacity=".6"/>
+      </g>
+
+      <!-- top rim -->
+      <rect x="170" y="132" width="300" height="24" rx="12" fill="#166534" stroke="#0B3B21" stroke-width="2.5"/>
+      <rect x="184" y="136" width="272" height="7" rx="3.5" fill="#FFFFFF" opacity=".10"/>
+
+      <!-- lid (rotates around right hinge) -->
+      <g class="bin-lid">
+        <rect x="165" y="92" width="310" height="42" rx="20" fill="url(#${p}-lidGrad)" stroke="#0B3B21" stroke-width="2.5"/>
+        <rect x="174" y="127" width="292" height="7" rx="3.5" fill="#111827" opacity=".75"/>
+        <rect x="260" y="82" width="62" height="11" rx="5.5" fill="#052E16"/>
+        <rect x="350" y="85" width="48" height="13" rx="5" fill="#1F2937" stroke="#052E16" stroke-width="1.5"/>
+        <rect x="353" y="88" width="42" height="7" rx="3" fill="url(#${p}-carbonDots)" opacity=".85"/>
+        <circle cx="470" cy="132" r="10" fill="#0B3B21"/>
+        <circle cx="470" cy="132" r="4" fill="#86EFAC"/>
+      </g>
+
+      <!-- Malasa Spray nozzle & linkage -->
+      <g>
+        <path d="M466 128 C420 100 300 118 226 150" stroke="#F472B6" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity=".9"/>
+        <rect x="212" y="146" width="17" height="13" rx="5" fill="#166534" stroke="#052E16" stroke-width="1.8"/>
+        <circle cx="212" cy="152" r="4" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
+        <g class="spray-mist">
+          <circle cx="204" cy="148" r="4" fill="#F472B6" opacity=".8" style="animation-delay:0ms"/>
+          <circle cx="192" cy="142" r="3" fill="#F9A8D4" style="animation-delay:120ms"/>
+          <circle cx="198" cy="158" r="3.2" fill="#F472B6" opacity=".75" style="animation-delay:240ms"/>
+          <circle cx="184" cy="150" r="2.4" fill="#FBCFE8" style="animation-delay:360ms"/>
+        </g>
+      </g>
+
+      <!-- front plate & tap -->
+      <rect x="228" y="490" width="92" height="14" rx="7" fill="#ECFDF5" opacity=".92"/>
+      <text x="274" y="500" text-anchor="middle" font-size="7.5" font-weight="800" fill="#166534">ORGANIC ONLY</text>
+      <g>
+        <path d="M370 486 V500 L352 500" stroke="#166534" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="370" cy="488" r="12" fill="none" stroke="#86EFAC" stroke-width="2.5"/>
+        <rect x="330" y="494" width="26" height="10" rx="5" fill="#EC4899" stroke="#BE185D" stroke-width="1.5"/>
+      </g>
+
+      <!-- LoRa module + antenna -->
+      <g>
+        <rect x="463" y="250" width="29" height="48" rx="8" fill="#0F172A" stroke="#052E16" stroke-width="1.5"/>
+        <rect x="469" y="258" width="17" height="6" rx="2" fill="#86EFAC" opacity=".75"/>
+        <rect x="469" y="268" width="17" height="6" rx="2" fill="#BBF7D0" opacity=".6"/>
+        <path d="M478 250 V190" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="478" cy="186" r="5" fill="#EC4899"/>
+        <g class="lora-pulse" fill="none" stroke="#F472B6" stroke-width="2.4" stroke-linecap="round">
+          <path d="M488 178 Q502 188 488 198" style="animation-delay:0ms"/>
+          <path d="M496 170 Q518 188 496 206" style="animation-delay:180ms" opacity=".8"/>
+          <path d="M504 162 Q534 188 504 214" style="animation-delay:360ms" opacity=".55"/>
+        </g>
+      </g>
+
+      <!-- battery box 18650 -->
+      <g>
+        <rect x="463" y="418" width="30" height="52" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+        <rect x="468" y="426" width="8" height="36" rx="3" fill="#BAE6FD" stroke="#0284C7"/>
+        <rect x="480" y="426" width="8" height="36" rx="3" fill="#BAE6FD" stroke="#0284C7"/>
+        <circle cx="472" cy="432" r="2" fill="#0284C7"/>
+        <circle cx="484" cy="432" r="2" fill="#0284C7"/>
+      </g>
+
+      <!-- callout lines -->
+      <g class="callout-lines" fill="none" stroke="#86EFAC" stroke-width="1.2" stroke-dasharray="3 3" opacity=".95">
+        <path d="M156 72 L250 102"/>
+        <path d="M134 158 L210 152"/>
+        <path d="M150 330 L276 332"/>
+        <path d="M490 132 L388 208"/>
+        <path d="M490 188 L408 224"/>
+        <path d="M490 300 L482 278"/>
+        <path d="M490 360 L422 395"/>
+        <path d="M490 462 L420 464"/>
+      </g>
+
+      <!-- callout labels -->
+      ${call('lid', 8, 72, 148, 'Tutup + Filter Karbon')}
+      ${call('spray', 8, 158, 126, 'Malasa Spray')}
+      ${call('piston', 8, 330, 142, 'Piston / French Press')}
+      ${call('sensor', 490, 132, 86, 'HC-SR04')}
+      ${call('cameras', 490, 188, 96, 'Dual-Camera')}
+      ${call('brain', 490, 300, 122, 'ESP32 + LoRa + LED')}
+      ${call('mesh', 490, 360, 96, 'Mesh 1.5 mm')}
+      ${call('bottom', 490, 462, 118, 'Tangki POC + Tap')}
+
+      <!-- hotspots -->
+      ${hot('lid', 320, 110, 'Tutup Tong')}
+      ${hot('spray', 218, 152, 'Malasa Spray')}
+      ${hot('piston', 320, 260, 'Piston / French Press')}
+      ${hot('mesh', 320, 395, 'Mesh 1.5 mm')}
+      ${hot('bottom', 320, 455, 'Tangki POC')}
+      ${hot('sensor', 373, 208, 'Sensor HC-SR04')}
+      ${hot('cameras', 403, 226, 'Dual-Camera')}
+      ${hot('brain', 478, 272, 'ESP32 + LoRa + LED')}
+    </svg>`;
+  }
+
+  /* =========================================================
+     PHOTO SVG GENERATOR
+     ========================================================= */
+  function photoSvg(role, contaminated = false) {
+    if (role === 'user') {
+      return `<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="360" height="200" fill="#EEF3EA"/>
+        <rect y="120" width="360" height="80" fill="#DCE7D8"/>
+        <path d="M0 200 L360 200 L360 130 Q180 100 0 130Z" fill="#D1DFCD"/>
+        <path d="M0 0 H360 V42 Q270 58 180 48 Q90 58 0 42Z" fill="#BFD4BA"/>
+        <circle cx="40" cy="40" r="34" fill="#86A98A"/>
+        <circle cx="90" cy="30" r="28" fill="#749B78"/>
+        <circle cx="310" cy="35" r="38" fill="#86A98A"/>
+        <ellipse cx="186" cy="188" rx="58" ry="10" fill="#052E16" opacity=".12"/>
+        <circle cx="182" cy="60" r="23" fill="#3C5A48"/>
+        <path d="M153 88 Q182 76 214 88 L224 166 Q182 178 144 166 Z" fill="#3D6B52"/>
+        <path d="M158 108 Q132 122 128 150" fill="none" stroke="#3D6B52" stroke-width="16" stroke-linecap="round"/>
+        <path d="M212 106 Q242 122 244 148" fill="none" stroke="#3D6B52" stroke-width="16" stroke-linecap="round"/>
+        <rect x="160" y="164" width="16" height="30" rx="8" fill="#1F3A2B"/>
+        <rect x="192" y="164" width="16" height="30" rx="8" fill="#1F3A2B"/>
+        <path d="M222 126 L270 118 L278 168 L228 174 Z" fill="#F8FAF9" stroke="#94A3B8" stroke-width="2"/>
+        <path d="M232 126 Q246 110 260 120" fill="none" stroke="#64748B" stroke-width="3"/>
+        <path d="M238 140 q12 -18 24 -2 q-8 14 -24 2z" fill="#65A30D"/>
+        <path d="M246 152 q10 -12 22 0 q-10 10 -22 0z" fill="#FACC15" stroke="#CA8A04" stroke-width="1"/>
+        ${contaminated ? `
+          <rect x="232" y="132" width="12" height="28" rx="4" fill="#38BDF8" stroke="#0284C7" transform="rotate(-12 238 146)"/>
+          <rect x="256" y="128" width="18" height="30" rx="4" fill="#FACC15" stroke="#CA8A04"/>
+          <rect x="260" y="124" width="10" height="6" rx="2" fill="#854D0E"/>
+          <rect x="222" y="112" width="64" height="68" rx="8" fill="none" stroke="#EC4899" stroke-width="3" stroke-dasharray="6 5"/>
+          <circle cx="242" cy="146" r="16" fill="#EC4899" opacity=".10"/>
+        ` : ''}
+        <path d="M18 26 V16 H28 M342 26 V16 H332 M18 174 V184 H28 M342 174 V184 H332" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".7"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="360" height="200" fill="#173324"/>
+      <ellipse cx="180" cy="104" rx="160" ry="86" fill="#234532"/>
+      <ellipse cx="180" cy="108" rx="132" ry="68" fill="#1B3A29"/>
+      <path d="M70 162 Q100 95 180 78 Q260 95 290 162 Z" fill="#2F3B1F"/>
+      <path d="M92 150 q24 -34 56 -20 q-20 26 -56 20z" fill="#4D7C0F"/>
+      <path d="M126 120 q26 -26 58 -8 q-24 24 -58 8z" fill="#65A30D"/>
+      <path d="M196 118 q30 -18 50 6 q-26 16 -50 -6z" fill="#86EFAC"/>
+      <path d="M150 146 q16 -30 46 -12 q-14 20 -46 12z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+      <circle cx="236" cy="142" r="14" fill="#EF4444"/>
+      <circle cx="130" cy="152" r="10" fill="#F97316"/>
+      <ellipse cx="196" cy="158" rx="22" ry="9" fill="#92400E"/>
+      <ellipse cx="262" cy="158" rx="18" ry="8" fill="#78350F"/>
+      <path d="M164 164 q12 -16 26 0 q-12 8 -26 0z" fill="#F8FAF9" opacity=".8"/>
+      ${contaminated ? `
+        <rect x="212" y="92" width="26" height="48" rx="9" fill="#38BDF8" opacity=".92" stroke="#0284C7" transform="rotate(18 225 116)"/>
+        <rect x="222" y="86" width="12" height="10" rx="3" fill="#0284C7" transform="rotate(18 228 91)"/>
+        <ellipse cx="128" cy="142" rx="34" ry="18" fill="#FACC15" opacity=".85" transform="rotate(-10 128 142)"/>
+        <rect x="108" y="120" width="22" height="30" rx="4" fill="#FDE047" stroke="#CA8A04" transform="rotate(-14 119 135)"/>
+        <rect x="198" y="78" width="82" height="86" rx="10" fill="none" stroke="#EC4899" stroke-width="3" stroke-dasharray="6 5"/>
+        <circle cx="238" cy="118" r="38" fill="#EC4899" opacity=".08"/>
+      ` : ''}
+      <path d="M18 26 V16 H28 M342 26 V16 H332 M18 174 V184 H28 M342 174 V184 H332" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".6"/>
+    </svg>`;
+  }
+
+  /* =========================================================
+     APPLICATION STATE
+     ========================================================= */
+  const state = {
+    mode: 'sim',
+    fill: 0,
+    weight: 0,
+    latestContaminated: false,
+    contaminatedCount: 0,
+    events: [],
+    eventSeq: 0,
+    logs: [],
+    telemetry: { bin: BIN_ID, vol: 0, evt: 0, bat: 3.92 },
+    sim: {
+      running: false,
+      paused: false,
+      step: 0,
+      scenario: null,
+      timer: null,
+      stepEnd: 0,
+      remaining: 0,
+      pendingEvent: null
+    },
+    orbit: { rx: 4, ry: -8, zoom: 1 }
+  };
+
+  /* =========================================================
+     ELEMENT REFS
+     ========================================================= */
+  const simStage = $('#simStage');
+  const exploreStage = $('#exploreStage');
+  const exploreOrbit = $('#exploreOrbit');
+  const galleryList = $('#galleryList');
+  const stepList = $('#stepList');
+  const modalOverlay = $('#modalOverlay');
+  const modalVisual = $('#modalVisual');
+  const modalTitle = $('#modalTitle');
+  const modalDesc = $('#modalDesc');
+  const modalIndex = $('#modalIndex');
+  const modalLocation = $('#modalLocation');
+  const modalChips = $('#modalChips');
+  const modalNote = $('#modalNote');
+  const modalClose = $('#modalClose');
+  const componentGrid = $('#componentGrid');
+  const orbitReadout = $('#orbitReadout');
+  const orbitAngleInline = $('#orbitAngleInline');
+  const orbitSlider = $('#orbitSlider');
+  const networkFlow = $('#networkFlow');
+  const dashTelemetry = $('#dashTelemetry');
+  const dashReadyCount = $('#dashReadyCount');
+  const binMiniList = $('#binMiniList');
+  const simCaption = $('#simCaption');
+  const simCaptionDot = $('#simCaptionDot');
+  const simStepStatus = $('#simStepStatus');
+  const simControlTitle = $('#simControlTitle');
+  const simScenarioPill = $('#simScenarioPill');
+  const simContamBadge = $('#simContamBadge');
+  const simLoraBadge = $('#simLoraBadge');
+  const dashFillPct = $('#dashFillPct');
+  const dashFillBar = $('#dashFillBar');
+  const dashStatus = $('#dashStatus');
+  const dashLedPill = $('#dashLedPill');
+  const dashContamAlert = $('#dashContamAlert');
+  const dashWeight = $('#dashWeight');
+  const dashBattery = $('#dashBattery');
+  const dashPrediction = $('#dashPrediction');
+  const dashPredictionSmall = $('#dashPredictionSmall');
+  const dashRouting = $('#dashRouting');
+  const dashRoutingSmall = $('#dashRoutingSmall');
+  const dashEventCount = $('#dashEventCount');
+  const dashLogList = $('#dashLogList');
+  const btnSimOrganic = $('#btnSimOrganic');
+  const btnSimContam = $('#btnSimContam');
+  const btnPause = $('#btnPause');
+  const btnPauseText = $('#btnPauseText');
+  const btnReset = $('#btnReset');
+  const btnModeExplore = $('#btnModeExplore');
+  const btnModeSim = $('#btnModeSim');
+  const btnToSimFromExplore = $('#btnToSimFromExplore');
+  const btnZoomIn = $('#btnZoomIn');
+  const btnZoomOut = $('#btnZoomOut');
+  const btnOrbitReset = $('#btnOrbitReset');
+
+  let lastFocused = null;
+  let modalCloseTimer = null;
+
+  /* =========================================================
+     INITIAL RENDER / MODE
+     ========================================================= */
+  function initialLogs() {
+    const t = fmtTime();
+    return [
+      { time: t, text: 'Node MALASA_RT02_01 aktif — heartbeat LoRa 5 menit', type: 'neutral' },
+      { time: t, text: 'Sistem hybrid siap: LoRa 923 MHz + Wi-Fi HTTPS untuk 2 foto', type: 'green' }
+    ];
+  }
+
+  function init() {
+    // Inject bin SVGs
+    simStage.insertAdjacentHTML('afterbegin', binSVG('sim', false));
+    exploreOrbit.innerHTML = binSVG('exp', true);
+
+    state.logs = initialLogs();
+    renderComponentGrid();
+    bindEvents();
+    applyOrbit();
+    renderGallery();
+    renderLogs();
+    updateDashboard();
+    updateStepUI();
+    updateCaption();
+    updateControls();
+    switchMode('sim');
+  }
+
+  function renderComponentGrid() {
+    componentGrid.innerHTML = COMPONENT_ORDER.map((key, i) => {
+      const c = COMPONENTS[key];
+      return `
+        <button class="component-card" type="button" data-comp="${key}">
+          <span class="comp-index tnum">${pad2(i + 1)}</span>
+          <span class="comp-text">
+            <strong>${c.short}</strong>
+            <small>${c.shortLoc}</small>
+          </span>
+          <span class="comp-arrow" aria-hidden="true">→</span>
+        </button>`;
+    }).join('');
+  }
+
+  function bindEvents() {
+    btnModeExplore.addEventListener('click', () => switchMode('explore'));
+    btnModeSim.addEventListener('click', () => switchMode('sim'));
+    btnToSimFromExplore.addEventListener('click', () => switchMode('sim'));
+
+    btnSimOrganic.addEventListener('click', () => startScenario('organic'));
+    btnSimContam.addEventListener('click', () => startScenario('contamination'));
+    btnPause.addEventListener('click', togglePause);
+    btnReset.addEventListener('click', resetSimulation);
+
+    modalClose.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', e => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Component open from explore stage / grid
+    document.addEventListener('click', e => {
+      const compEl = e.target.closest('[data-comp]');
+      if (!compEl) return;
+      if (compEl.closest('#exploreStage') || compEl.closest('#componentGrid')) {
+        openModal(compEl.dataset.comp);
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const compEl = e.target.closest('[data-comp]');
+      if (compEl && (compEl.closest('#exploreStage') || compEl.closest('#componentGrid'))) {
+        e.preventDefault();
+        openModal(compEl.dataset.comp);
+      }
+    });
+
+    // Orbit controls
+    btnZoomIn.addEventListener('click', () => {
+      state.orbit.zoom = clamp(state.orbit.zoom + 0.08, 0.78, 1.4);
+      applyOrbit();
+    });
+    btnZoomOut.addEventListener('click', () => {
+      state.orbit.zoom = clamp(state.orbit.zoom - 0.08, 0.78, 1.4);
+      applyOrbit();
+    });
+    orbitSlider.addEventListener('input', e => {
+      state.orbit.zoom = clamp(parseFloat(e.target.value), 0.78, 1.4);
+      applyOrbit();
+    });
+    btnOrbitReset.addEventListener('click', () => {
+      state.orbit = { rx: 4, ry: -8, zoom: 1 };
+      applyOrbit();
+    });
+
+    // Orbit drag + wheel
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    exploreStage.addEventListener('pointerdown', e => {
+      if (e.target.closest('.hotspot, .callout')) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      exploreStage.classList.add('dragging');
+      try { exploreStage.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    exploreStage.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      state.orbit.ry = clamp(state.orbit.ry + dx * 0.22, -38, 38);
+      state.orbit.rx = clamp(state.orbit.rx - dy * 0.16, -14, 18);
+      applyOrbit();
+    });
+    const endDrag = e => {
+      if (!dragging) return;
+      dragging = false;
+      exploreStage.classList.remove('dragging');
+      try { exploreStage.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    exploreStage.addEventListener('pointerup', endDrag);
+    exploreStage.addEventListener('pointercancel', endDrag);
+    exploreStage.addEventListener('wheel', e => {
+      e.preventDefault();
+      const dir = e.deltaY > 0 ? -1 : 1;
+      state.orbit.zoom = clamp(state.orbit.zoom + dir * 0.04, 0.78, 1.4);
+      applyOrbit();
+    }, { passive: false });
+  }
+
+  function switchMode(mode) {
+    state.mode = mode;
+    $('#modeSim').classList.toggle('active', mode === 'sim');
+    $('#modeExplore').classList.toggle('active', mode === 'explore');
+    btnModeSim.classList.toggle('active', mode === 'sim');
+    btnModeExplore.classList.toggle('active', mode === 'explore');
+    if (mode === 'explore') requestAnimationFrame(applyOrbit);
+  }
+
+  /* =========================================================
+     MODAL INSPECTION
+     ========================================================= */
+  function openModal(key) {
+    const c = COMPONENTS[key];
+    if (!c) return;
+    const idx = COMPONENT_ORDER.indexOf(key) + 1;
+    modalIndex.textContent = `Komponen ${pad2(idx)}/08`;
+    modalLocation.textContent = c.location;
+    modalTitle.textContent = c.name;
+    modalDesc.textContent = c.desc;
+    modalVisual.innerHTML = c.visual;
+    modalChips.innerHTML = c.chips.map(chip => `<span class="chip">${chip}</span>`).join('');
+    modalNote.textContent = c.note;
+
+    lastFocused = document.activeElement;
+    if (modalCloseTimer) {
+      clearTimeout(modalCloseTimer);
+      modalCloseTimer = null;
+    }
+    modalOverlay.hidden = false;
+    requestAnimationFrame(() => {
+      modalOverlay.classList.add('open');
+      modalClose.focus({ preventScroll: true });
+    });
+  }
+
+  function closeModal() {
+    if (modalOverlay.hidden) return;
+    modalOverlay.classList.remove('open');
+    modalCloseTimer = setTimeout(() => {
+      modalOverlay.hidden = true;
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        lastFocused.focus({ preventScroll: true });
+      }
+    }, 230);
+  }
+
+  /* =========================================================
+     ORBIT
+     ========================================================= */
+  function applyOrbit() {
+    const { rx, ry, zoom } = state.orbit;
+    exploreOrbit.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${zoom})`;
+    const label = `Rotasi ${Math.round(ry)}° • Zoom ${Math.round(zoom * 100)}%`;
+    orbitReadout.textContent = label;
+    orbitAngleInline.textContent = `Rotasi Y ${Math.round(ry)}° • Zoom ${Math.round(zoom * 100)}%`;
+    orbitSlider.value = String(zoom);
+  }
+
+  /* =========================================================
+     STAGE VISUALS SYNC
+     ========================================================= */
+  function setStageVisuals(prefix, fill) {
+    const pile = document.getElementById(`${prefix}-wastePile`);
+    const liquid = document.getElementById(`${prefix}-liquidGroup`);
+    const ledG = document.getElementById(`${prefix}-ledGreen`);
+    const ledY = document.getElementById(`${prefix}-ledYellow`);
+    const ledR = document.getElementById(`${prefix}-ledRed`);
+
+    if (pile) {
+      const scale = clamp(0.16 + fill * 0.0084, 0.16, 1);
+      pile.style.transform = `scaleY(${scale})`;
+    }
+    if (liquid) {
+      const scale = clamp(0.18 + fill * 0.007, 0.18, 0.9);
+      liquid.style.transform = `scaleY(${scale})`;
+    }
+    if (ledG && ledY && ledR) {
+      const active = fill >= 90 ? 'red' : fill >= 70 ? 'yellow' : 'green';
+      ledG.setAttribute('opacity', active === 'green' ? '1' : '.22');
+      ledY.setAttribute('opacity', active === 'yellow' ? '1' : '.22');
+      ledR.setAttribute('opacity', active === 'red' ? '1' : '.22');
+    }
+  }
+
+  function syncStages() {
+    setStageVisuals('sim', state.fill);
+    setStageVisuals('exp', state.fill);
+  }
+
+  /* =========================================================
+     LOGS
+     ========================================================= */
+  function addLog(text, type = 'neutral') {
+    state.logs.unshift({ time: fmtTime(), text, type });
+    if (state.logs.length > 40) state.logs.length = 40;
+    renderLogs();
+  }
+
+  function renderLogs() {
+    dashLogList.innerHTML = state.logs.slice(0, 7).map(l =>
+      `<li class="log-item ${l.type}"><span class="log-time tnum">${l.time}</span><span>${l.text}</span></li>`
+    ).join('');
+  }
+
+  /* =========================================================
+     GALLERY / EVENTS
+     ========================================================= */
+  function eventCardInner(evt) {
+    const contaminated = !!evt.contaminated;
+    const badgeA = contaminated
+      ? '<span class="photo-ai pink">AI: Indikasi Kontaminasi</span>'
+      : '<span class="photo-ai green">AI: Organik Aman</span>';
+    const photoA = `
+      <div class="photo-frame ${contaminated ? 'contam' : ''}">
+        <div class="photo-svg">${evt.photoA}</div>
+        <span class="photo-badge">CAM 1 • Pembuang</span>
+        ${badgeA}
+      </div>`;
+    const photoB = evt.photoB
+      ? `<div class="photo-frame ${contaminated ? 'contam' : ''}">
+          <div class="photo-svg">${evt.photoB}</div>
+          <span class="photo-badge">CAM 2 • Permukaan Sampah</span>
+          ${badgeA}
+        </div>`
+      : `<div class="photo-frame pending">
+          <span class="photo-badge">CAM 2 • Menunggu</span>
+          <div class="pending-body">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            Menunggu tutup tong &amp; sensor permukaan...
+          </div>
+        </div>`;
+
+    const fillText = evt.fillAtEvent != null ? `Volume ${evt.fillAtEvent}%` : 'Menunggu sensor...';
+    const syncText = evt.finalized ? ' • <span class="sync-ok">LoRa tersinkron</span>' : '';
+    return `
+      <div class="event-head">
+        <div class="event-head-left">
+          <span class="event-id tnum">EVT-${String(evt.id).padStart(4, '0')}</span>
+          <span class="event-time tnum">${fmtDateTime(evt.createdAt)}</span>
+        </div>
+        <span class="status-pill ${contaminated ? 'pink' : 'green'}">${evt.status}</span>
+      </div>
+      <div class="photo-grid">${photoA}${photoB}</div>
+      <div class="event-foot">
+        <span>Retensi 30 hari • hapus otomatis ${fmtDate(evt.retentionUntil)}</span>
+        <span class="tnum">${fillText}${syncText}</span>
+      </div>`;
+  }
+
+  function eventCardHTML(evt) {
+    return `<article class="event-card ${evt.contaminated ? 'contaminated' : ''} ${evt.pending ? 'pending' : ''}">
+      ${eventCardInner(evt)}
+    </article>`;
+  }
+
+  function renderGallery() {
+    if (!state.events.length) {
+      galleryList.innerHTML = `
+        <div class="gallery-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <strong>Belum ada event pembuangan</strong>
+          <p>Jalankan simulasi untuk melihat 2 foto bukti (pembuang + permukaan sampah) dan status AI Contamination Check.</p>
+        </div>`;
+      return;
+    }
+    galleryList.innerHTML = '';
+    state.events.forEach(evt => {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = eventCardHTML(evt).trim();
+      const el = wrap.firstElementChild;
+      evt.el = el;
+      galleryList.appendChild(el);
+    });
+  }
+
+  function insertPendingEvent(evt) {
+    const empty = galleryList.querySelector('.gallery-empty');
+    if (empty) empty.remove();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = eventCardHTML(evt).trim();
+    const el = wrap.firstElementChild;
+    evt.el = el;
+    galleryList.prepend(el);
+  }
+
+  function updateEventCard(evt) {
+    if (!evt.el) return;
+    evt.el.classList.toggle('contaminated', !!evt.contaminated);
+    evt.el.classList.toggle('pending', !!evt.pending);
+    evt.el.innerHTML = eventCardInner(evt);
+  }
+
+  /* =========================================================
+     DASHBOARD UPDATE
+     ========================================================= */
+  function updateDashboard() {
+    const fill = Math.round(state.fill);
+    const weight = state.weight;
+
+    dashFillPct.textContent = `${fill}%`;
+    dashFillBar.style.width = `${fill}%`;
+    dashFillBar.dataset.level = fill >= 85 ? 'full' : fill >= 70 ? 'mid' : 'low';
+
+    dashWeight.textContent = `${weight.toFixed(1)} kg`;
+    dashBattery.textContent = '3.92 V';
+
+    // Pickup status (mengikuti backend: >=85 PENUH - SIAP ANGKUT)
+    const status = fill >= 85 ? 'PENUH - SIAP ANGKUT' : fill >= 70 ? 'SEDANG' : 'AMAN';
+    dashStatus.textContent = status;
+    dashStatus.className = 'status-pill ' + (fill >= 85 ? 'red' : fill >= 70 ? 'yellow' : 'green');
+
+    // LED (firmware: green <70, yellow 70-89, red >=90)
+    const led = fill >= 90 ? 'Merah' : fill >= 70 ? 'Kuning' : 'Hijau';
+    dashLedPill.textContent = `LED ${led}`;
+    dashLedPill.className = 'pill ' + (fill >= 90 ? 'pill-red' : fill >= 70 ? 'pill-yellow' : 'pill-green');
+
+    // Prediction
+    const cyclesLeft = Math.max(0, Math.ceil((100 - fill) / FILL_PER_CYCLE));
+    if (fill >= 85) {
+      dashPrediction.textContent = 'Siap angkut';
+      dashPredictionSmall.textContent = '≥85% kapasitas';
+    } else {
+      dashPrediction.textContent = `±${cyclesLeft} siklus`;
+      const kgLeft = Math.ceil(((100 - fill) / 100) * EFFECTIVE_KG_FULL);
+      dashPredictionSmall.textContent = `±${kgLeft} kg lagi`;
+    }
+
+    // Routing
+    if (fill >= 85) {
+      dashRouting.textContent = 'Prioritas jemput';
+      dashRoutingSmall.textContent = 'Smart routing: segera';
+    } else {
+      dashRouting.textContent = 'Rute reguler';
+      dashRoutingSmall.textContent = `RT03_02 (42%) → RT02_01 (${fill}%)`;
+    }
+
+    // Ready count
+    const ready = (fill >= 85 ? 1 : 0) + (42 >= 85 ? 1 : 0);
+    dashReadyCount.textContent = String(ready);
+
+    // Mini bin list
+    binMiniList.innerHTML = `
+      <div class="bin-mini active">
+        <span class="mini-dot"></span>
+        <div><strong>MALASA_RT02_01</strong><small>Gang Melati RT 02</small></div>
+        <span class="mini-vol tnum">${fill}%</span>
+      </div>
+      <div class="bin-mini">
+        <span class="mini-dot" style="background:#94A3B8"></span>
+        <div><strong>MALASA_RT03_02</strong><small>Pos Kamling RT 03</small></div>
+        <span class="mini-vol tnum">42%</span>
+      </div>`;
+
+    // Telemetry payload
+    dashTelemetry.textContent = JSON.stringify({
+      bin: BIN_ID,
+      vol: fill,
+      evt: state.telemetry.evt,
+      bat: state.telemetry.bat
+    });
+
+    // Event count
+    dashEventCount.textContent = `${state.events.length} event • ${state.contaminatedCount} kontaminasi`;
+
+    // Contamination alert
+    const showContam = !!state.latestContaminated;
+    dashContamAlert.hidden = !showContam;
+    simContamBadge.hidden = !showContam;
+
+    syncStages();
+  }
+
+  /* =========================================================
+     SIMULATION CONTROLS & UI
+     ========================================================= */
+  function updateControls() {
+    const s = state.sim;
+    btnSimOrganic.disabled = s.running;
+    btnSimContam.disabled = s.running;
+    btnPause.disabled = !s.running;
+    btnReset.disabled = false;
+    btnPauseText.textContent = s.paused ? 'Lanjutkan Animasi' : 'Putar / Jeda Animasi Langkah';
+    btnPause.classList.toggle('btn-soft', !s.paused);
+  }
+
+  function captionForStep(step, scenario, paused, completed) {
+    if (paused) {
+      return `Animasi dijeda — Langkah ${step}/5. Tekan “Lanjutkan Animasi” untuk meneruskan.`;
+    }
+    if (completed) {
+      return 'Selesai — 2 foto bukti & telemetri LoRa tersinkron ke dasbor.';
+    }
+    switch (step) {
+      case 1:
+        return `1. Tutup terbuka — Malasa Spray menyemprot eco-enzyme secara mekanis (100% bebas listrik).`;
+      case 2:
+        return scenario === 'contamination'
+          ? '2. Kamera 1 (pembuang) memotret — AI menandai indikasi plastik/minyak jelantah.'
+          : '2. Kamera 1 (pembuang) memotret orang yang membuang sampah via Wi-Fi HTTPS.';
+      case 3:
+        return `3. Input ±2 kg — filtrasi mesh 1,5 mm, lindi menetes, piston press memadatkan.`;
+      case 4:
+        return `4. Tutup tertutup — Kamera 2 memotret permukaan sampah; HC-SR04 & LED diperbarui.`;
+      case 5:
+        return '5. Telemetri LoRa 923 MHz dikirim ke Gateway → Cloud Malasa.';
+      default:
+        return 'Siap dijalankan — pilih simulasi di panel kanan.';
+    }
+  }
+
+  function updateCaption() {
+    const s = state.sim;
+    const completed = !s.running && s.step === 5;
+    simCaption.textContent = captionForStep(s.step, s.scenario, s.paused, completed);
+    simCaptionDot.style.background = s.paused
+      ? '#CA8A04'
+      : s.scenario === 'contamination'
+        ? '#EC4899'
+        : s.running
+          ? '#16A34A'
+          : '#16A34A';
+  }
+
+  function updateStepUI() {
+    const s = state.sim;
+    const completed = !s.running && s.step === 5;
+    $$('#stepList li').forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle('active', s.running && s.step === n);
+      li.classList.toggle('done', s.running ? n < s.step : completed);
+    });
+
+    if (!s.running && s.step === 0) {
+      simStepStatus.textContent = 'Siap • Idle';
+      simControlTitle.textContent = 'Siap dijalankan';
+      simScenarioPill.textContent = 'Idle';
+      simScenarioPill.className = 'pill pill-neutral';
+    } else if (s.paused) {
+      simStepStatus.textContent = `Jeda • Langkah ${s.step}/5`;
+      simControlTitle.textContent = `Animasi dijeda • Langkah ${s.step}/5`;
+      simScenarioPill.textContent = 'Jeda';
+      simScenarioPill.className = 'pill pill-yellow';
+    } else if (s.running) {
+      simStepStatus.textContent = `Berjalan • Langkah ${s.step}/5`;
+      simControlTitle.textContent = `Skenario ${s.scenario === 'contamination' ? 'Kontaminasi' : 'Organik ±2 kg'} • Langkah ${s.step}/5`;
+      if (s.scenario === 'contamination') {
+        simScenarioPill.textContent = 'Kontaminasi';
+        simScenarioPill.className = 'pill pill-pink';
+      } else {
+        simScenarioPill.textContent = 'Organik ±2 kg';
+        simScenarioPill.className = 'pill pill-green';
+      }
+    } else if (completed) {
+      simStepStatus.textContent = 'Selesai • Data tersinkron';
+      simControlTitle.textContent = 'Siklus selesai — data tersinkron';
+      simScenarioPill.textContent = 'Selesai';
+      simScenarioPill.className = 'pill pill-green';
+    }
+  }
+
+  /* =========================================================
+     SIMULATION STATE MACHINE
+     ========================================================= */
+  function clearStageClasses() {
+    simStage.classList.remove(
+      'lid-open', 'spraying', 'flash-outer', 'flash-inner', 'dropping', 'dripping',
+      'pressing', 'scanning', 'lora-sending', 'contamination-scenario', 'sim-paused'
+    );
+    networkFlow.classList.remove('sending');
+  }
+
+  function startScenario(type) {
+    if (state.sim.running) return;
+    clearTimeout(state.sim.timer);
+    clearStageClasses();
+    state.sim.running = true;
+    state.sim.paused = false;
+    state.sim.step = 0;
+    state.sim.scenario = type;
+    state.sim.pendingEvent = null;
+    state.sim.remaining = 0;
+
+    state.sim.scenario = type;
+    updateControls();
+    enterStep(1);
+    scheduleAdvance(950);
+  }
+
+  function scheduleAdvance(ms = 950) {
+    const s = state.sim;
+    s.remaining = ms;
+    s.stepEnd = Date.now() + ms;
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => {
+      if (s.running && !s.paused) advanceStep();
+    }, ms);
+  }
+
+  function advanceStep() {
+    const s = state.sim;
+    if (!s.running || s.paused) return;
+    if (s.step < 5) {
+      enterStep(s.step + 1);
+      scheduleAdvance(950);
+    } else {
+      finishCycle();
+    }
+  }
+
+  function enterStep(n) {
+    const s = state.sim;
+    s.step = n;
+    const stage = simStage;
+    const contaminated = s.scenario === 'contamination';
+
+    updateStepUI();
+    updateCaption();
+    updateControls();
+
+    if (n === 1) {
+      stage.classList.remove(
+        'spraying', 'flash-outer', 'flash-inner', 'dropping', 'dripping',
+        'pressing', 'scanning', 'lora-sending', 'sim-paused'
+      );
+      stage.classList.add('lid-open', 'spraying');
+      stage.classList.toggle('contamination-scenario', contaminated);
+      networkFlow.classList.remove('sending');
+      addLog(
+        contaminated
+          ? 'Tutup dibuka — Malasa Spray mekanis aktif; paket terindikasi kontaminasi'
+          : 'Tutup dibuka — Malasa Spray mekanis aktif (bebas listrik)',
+        contaminated ? 'pink' : 'green'
+      );
+    }
+
+    if (n === 2) {
+      stage.classList.remove('spraying');
+      stage.classList.add('flash-outer');
+      const now = new Date();
+      const evt = {
+        id: ++state.eventSeq,
+        createdAt: now,
+        retentionUntil: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+        contaminated,
+        status: contaminated ? 'Indikasi Kontaminasi Plastik / Minyak Jelantah' : 'Organik Aman',
+        photoA: photoSvg('user', contaminated),
+        photoB: null,
+        fillAtEvent: null,
+        weightAtEvent: null,
+        pending: true,
+        finalized: false
+      };
+      s.pendingEvent = evt;
+      state.events.unshift(evt);
+      insertPendingEvent(evt);
+      addLog('Kamera 1 (role user) mengambil foto pembuang — unggah Wi-Fi HTTPS', 'neutral');
+      updateDashboard();
+    }
+
+    if (n === 3) {
+      stage.classList.remove('flash-outer');
+      stage.classList.add('dropping', 'dripping', 'pressing');
+      stage.classList.toggle('contamination-scenario', contaminated);
+      state.weight = Number((state.weight + KG_PER_CYCLE).toFixed(1));
+      addLog(
+        `Input ±2 kg ${contaminated ? 'terkontaminasi' : 'organik'} — filtrasi mesh 1,5 mm & piston press`,
+        contaminated ? 'pink' : 'green'
+      );
+      updateDashboard();
+    }
+
+    if (n === 4) {
+      stage.classList.remove('lid-open', 'dropping');
+      stage.classList.add('flash-inner', 'scanning');
+      state.fill = Math.min(100, state.fill + FILL_PER_CYCLE);
+      const evt = s.pendingEvent;
+      if (evt) {
+        evt.photoB = photoSvg('waste', contaminated);
+        evt.fillAtEvent = state.fill;
+        evt.weightAtEvent = state.weight;
+        evt.pending = false;
+        updateEventCard(evt);
+      }
+      state.latestContaminated = contaminated;
+      if (contaminated) state.contaminatedCount += 1;
+
+      const led = state.fill >= 90 ? 'Merah' : state.fill >= 70 ? 'Kuning' : 'Hijau';
+      addLog(
+        `Tutup tertutup — Kamera 2 (waste) & HC-SR04: ${state.fill}% • LED ${led}`,
+        contaminated ? 'pink' : 'green'
+      );
+      if (contaminated) {
+        addLog('AI Contamination Check: indikasi plastik / minyak jelantah — tandai event', 'pink');
+      }
+      updateDashboard();
+    }
+
+    if (n === 5) {
+      stage.classList.remove('flash-inner', 'scanning', 'dripping');
+      stage.classList.add('lora-sending');
+      networkFlow.classList.add('sending');
+      state.telemetry.evt = 1;
+      const evt = s.pendingEvent;
+      if (evt) {
+        evt.finalized = true;
+        evt.pending = false;
+        updateEventCard(evt);
+      }
+      addLog(`LoRa 923 MHz → Gateway → Cloud: payload vol=${Math.round(state.fill)}% terkirim`, 'lora');
+      updateDashboard();
+    }
+  }
+
+  function finishCycle() {
+    const s = state.sim;
+    clearTimeout(s.timer);
+    s.running = false;
+    s.paused = false;
+    s.step = 5;
+    s.pendingEvent = null;
+    simStage.classList.remove('lora-sending', 'sim-paused');
+          desc:'Battery box 18650 kedap air (waterproof IoT battery box) menyuplai ESP32, kamera, dan sensor. Tegangan baterai dipantau sebagai telemetri (V) dan dikirim dalam payload LoRa.',
+      specs:['18650 cells','Waterproof box','Telemetri baterai','Hemat daya'],
+      role:'Menjaga node tong tetap hidup di area komunal. Nilai baterai dikirim bersama volume melalui LoRa agar pengurus RT/pembudidaya tahu kondisi perangkat.'
+    },
+    {
+      id:'wheels', num:10, short:'Struktur & Roda 120 L',
+      name:'Struktur Tong 120 L & Roda Komunal',
+      location:'Basis tong, 4 roda',
+      desc:'Tong komunal 120 liter dengan bodi polimer tebal dan roda untuk mobilitas saat pengangkutan ke rumah pembudidaya maggot. Menopang kompartemen atas, tangki POC, battery box, dan seluruh modul elektronik.',
+      specs:['Kapasitas 120 L','4 roda','Bodi polimer','Mobile komunal'],
+      role:'Memudahkan pengangkutan POC dan sampah organik terjadwal serta menjaga stabilitas seluruh komponen mekanis dan elektronik.'
+    }
+  ];
+
+  /* ============================================================
+     CSS OVERRIDES (koordinat transform-box SVG & pause animasi)
+  ============================================================ */
+  const extraStyle = document.createElement('style');
+  extraStyle.textContent = `
+    #simLid{transform-origin:462px 224px}
+    #wasteOrganic,#wasteContam{transform-origin:290px 448px}
+    #simLiquid{transform-origin:290px 645px}
+    .paused #simSpray circle,.paused #drips circle,.paused #sonar path{animation-play-state:paused !important}
+    .pipeline.active .connector:nth-child(2) .pkt{animation-delay:0s}
+    .pipeline.active .connector:nth-child(4) .pkt{animation-delay:.22s}
+    .pipeline.active .connector:nth-child(6) .pkt{animation-delay:.44s}
+    .pipeline.active .connector:nth-child(8) .pkt{animation-delay:.66s}
+    .pipeline.active .p-node:nth-child(3) .p-ic{animation-delay:.22s}
+    .pipeline.active .p-node:nth-child(5) .p-ic{animation-delay:.44s}
+    .pipeline.active .p-node:nth-child(7) .p-ic{animation-delay:.66s}
+    .pipeline.active .p-node:nth-child(9) .p-ic{animation-delay:.88s}
+  `;
+  document.head.appendChild(extraStyle);
+
+  /* ============================================================
+     DOM REFERENCES
+  ============================================================ */
+  const tabExplore = $('#tabExplore'), tabSim = $('#tabSim');
+  const panelExplore = $('#mode-explore'), panelSim = $('#mode-sim');
+  const binViewport = $('#binViewport'), bin3d = $('#bin3d'), viewReadout = $('#viewReadout');
+  const btnViewExterior = $('#btnViewExterior'), btnViewCutaway = $('#btnViewCutaway');
+  const btnRotateLeft = $('#btnRotateLeft'), btnRotateRight = $('#btnRotateRight');
+  const btnZoomOut = $('#btnZoomOut'), btnZoomIn = $('#btnZoomIn'), btnResetView = $('#btnResetView');
+  const inspector = $('#inspector'), inspectorCard = $('#inspectorCard'), compGrid = $('#compGrid');
+  const simStage = $('#simStage'), scenarioBadge = $('#scenarioBadge'), scenarioText = $('#scenarioText');
+  const pausedBadge = $('#pausedBadge'), stepTracker = $('#stepTracker');
+  const btnSimOrganic = $('#btnSimOrganic'), btnSimContam = $('#btnSimContam');
+  const btnPause = $('#btnPause'), btnResetSim = $('#btnResetSim');
+  const pipeline = $('#pipeline');
+  const hudLid = $('#hudLid'), hudSpray = $('#hudSpray'), hudCap = $('#hudCap');
+  const hudWeight = $('#hudWeight'), hudLed = $('#hudLed');
+  const statVol = $('#statVol'), statVolSub = $('#statVolSub');
+  const statWeight = $('#statWeight'), statWeightSub = $('#statWeightSub');
+  const statEta = $('#statEta'), statEtaSub = $('#statEtaSub');
+  const activeStatus = $('#activeStatus'), activeLed = $('#activeLed');
+  const activePct = $('#activePct'), activeBar = $('#activeBar');
+  const activeWeight = $('#activeWeight'), activeBat = $('#activeBat');
+  const activeContamAlert = $('#activeContamAlert'), activeContamText = $('#activeContamText');
+  const galleryCount = $('#galleryCount'), galleryEmpty = $('#galleryEmpty'), galleryList = $('#galleryList');
+  const areaBins = $('#areaBins'), routingText = $('#routingText');
+  const logList = $('#logList');
+  const backdrop = $('#backdrop');
+  const ledG = $('#ledG'), ledY = $('#ledY'), ledR = $('#ledR'), simLiquid = $('#simLiquid');
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  const MAX_WEIGHT = 20; // kg efektif untuk tong 120 L (±2 kg per siklus)
+  const state = {
+    mode:'explore',
+    comp:null,
+    view:'exterior',
+    rx:4, ry:-8, zoom:1,
+    simRunning:false,
+    paused:false,
+    scenario:'organic',
+    weight:0,
+    vol:0,
+    cycles:0,
+    contamEvents:0,
+    eventSeq:0,
+    bat:3.92,
+    otherBinVol:42,
+    otherBinBat:4.01
+  };
+
+  /* ============================================================
+     KOMPONEN IKON INSPEKTOR
+  ============================================================ */
+  const ICONS = {
+    lid: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M12 27c0-9 9-13 20-13s20 4 20 13" fill="#15803D" stroke="#166534" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="8" y="27" width="48" height="22" rx="6" fill="#DCFCE7" stroke="#166534" stroke-width="2.4"/>
+      <rect x="25" y="9" width="14" height="8" rx="2.5" fill="#111827"/>
+      <path d="M8 36h48" stroke="#0B3B22" stroke-width="2.2" stroke-dasharray="3 3"/>
+      <path d="M36 42h12" stroke="#F472B6" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`,
+    spray: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="8" y="25" width="20" height="14" rx="4" fill="#374151"/>
+      <path d="M28 27h8l7 5-7 5h-8z" fill="#FCE7F3" stroke="#DB2777" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="45" cy="20" r="2.8" fill="#EC4899"/>
+      <circle cx="53" cy="27" r="2.3" fill="#EC4899"/>
+      <circle cx="56" cy="37" r="3" fill="#EC4899"/>
+      <circle cx="47" cy="45" r="2.5" fill="#EC4899"/>
+      <path d="M8 32c-6 0-9 6-5 11" fill="none" stroke="#166534" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M18 39v10" stroke="#9CA3AF" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`,
+    piston: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="29" y="6" width="6" height="30" rx="2.5" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+      <ellipse cx="32" cy="38" rx="20" ry="5" fill="#E2E8F0" stroke="#475569" stroke-width="2.4"/>
+      <path d="M18 48c4 3 24 3 28 0" fill="none" stroke="#166534" stroke-width="2.4" stroke-dasharray="3 3"/>
+      <path d="M14 56h36" stroke="#15803D" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`,
+    mesh: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="7" y="26" width="50" height="9" rx="4.5" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+      <g fill="#475569">
+        <circle cx="15" cy="30.5" r="1.9"/><circle cx="24" cy="30.5" r="1.9"/>
+        <circle cx="33" cy="30.5" r="1.9"/><circle cx="42" cy="30.5" r="1.9"/>
+        <circle cx="51" cy="30.5" r="1.9"/>
+      </g>
+      <path d="M20 40c1 5 0 8 2 12M32 40c-1 5 1 9 0 13M44 40c1 4 0 7 2 11" fill="none" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`,
+    poc: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M15 12h34l-3 38H18z" fill="#FFF7ED" stroke="#166534" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M17.5 33h29l-2.3 15H19.8z" fill="#FBBF24" opacity=".82"/>
+      <path d="M19 43h-7v7h7" fill="#6B7280" stroke="#374151" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 43l-5-5" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M27 50h10" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`,
+    ultrasonic: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="16" y="20" width="12" height="22" rx="4" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+      <rect x="36" y="20" width="12" height="22" rx="4" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+      <circle cx="22" cy="31" r="4" fill="#334155"/><circle cx="42" cy="31" r="4" fill="#334155"/>
+      <path d="M10 25c-5 5-5 13 0 18M54 25c5 5 5 13 0 18" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M32 48v8M26 52h12" stroke="#166534" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`,
+    dualcam: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="5" y="17" width="25" height="19" rx="5" fill="#111827"/>
+      <circle cx="17.5" cy="26.5" r="5" fill="#38BDF8" stroke="#E0F2FE" stroke-width="2"/>
+      <rect x="34" y="28" width="25" height="19" rx="5" fill="#111827"/>
+      <circle cx="46.5" cy="37.5" r="5" fill="#38BDF8" stroke="#E0F2FE" stroke-width="2"/>
+      <circle cx="27" cy="21" r="2" fill="#F472B6"/>
+      <path d="M30 18l4 7" fill="none" stroke="#166534" stroke-width="2.2" stroke-dasharray="3 3"/>
+      <path d="M12 55h40" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`,
+    esp: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="17" y="19" width="30" height="29" rx="5" fill="#0B3B22" stroke="#111827" stroke-width="2"/>
+      <rect x="24" y="26" width="16" height="15" rx="2.5" fill="#1F6B43"/>
+      <path d="M32 19V8" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="6" r="2.8" fill="#374151"/>
+      <g stroke="#111827" stroke-width="2">
+        <path d="M17 27h-6M17 33h-6M17 39h-6M47 27h6M47 33h6M47 39h6"/>
+      </g>
+      <circle cx="22" cy="53" r="2.4" fill="#22C55E"/>
+      <circle cx="32" cy="53" r="2.4" fill="#FACC15"/>
+      <circle cx="42" cy="53" r="2.4" fill="#EF4444"/>
+    </svg>`,
+    battery: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="9" y="13" width="46" height="40" rx="8" fill="#111827"/>
+      <rect x="16" y="21" width="12" height="24" rx="3" fill="#60A5FA"/>
+      <rect x="36" y="21" width="12" height="24" rx="3" fill="#60A5FA" opacity=".72"/>
+      <path d="M32 7v7" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+      <path d="M20 58h24" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`,
+    wheels: `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M14 9h36l-4 27H18z" fill="#DCFCE7" stroke="#166534" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M20 17h24" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="22" cy="47" r="9" fill="#1F2937"/><circle cx="22" cy="47" r="3.5" fill="#9CA3AF"/>
+      <circle cx="42" cy="47" r="9" fill="#1F2937"/><circle cx="42" cy="47" r="3.5" fill="#9CA3AF"/>
+    </svg>`
+  };
+
+  /* ============================================================
+     FOTO BUKTI DUAL-CAMERA (SVG DATA URL)
+  ============================================================ */
+  const photoCache = {};
+
+  function userPhotoSvg(contam){
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F0FAF3"/><stop offset="1" stop-color="#D9F0E0"/>
+        </linearGradient>
+        <linearGradient id="binGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1E9352"/><stop offset="1" stop-color="#0F5F31"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="300" fill="url(#sky)"/>
+      <circle cx="332" cy="58" r="30" fill="#DCFCE7" opacity=".8"/>
+      <path d="M0 212 Q90 180 170 206 T400 202 L400 300 L0 300Z" fill="#CDE5D4"/>
+      <path d="M0 238 Q120 214 220 236 T400 232 L400 300 L0 300Z" fill="#BCDCC6"/>
+      <rect x="246" y="108" width="118" height="140" rx="9" fill="url(#binGrad)"/>
+      <rect x="236" y="90" width="138" height="26" rx="10" fill="#0F5F31"/>
+      <rect x="250" y="94" width="110" height="5" rx="2.5" fill="#081C11" opacity=".6"/>
+      <rect x="266" y="202" width="78" height="17" rx="5" fill="#FFFFFF"/>
+      <text x="305" y="214.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#166534" font-family="sans-serif">ORGANIC ONLY</text>
+      <text x="305" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF" font-family="sans-serif">Malasa</text>
+      <rect x="262" y="128" width="22" height="16" rx="4" fill="#111827"/>
+      <circle cx="273" cy="136" r="4" fill="#38BDF8"/>
+      <circle cx="128" cy="80" r="25" fill="#0B3B22"/>
+      <path d="M92 214 C92 152 108 118 130 114 C158 118 176 150 176 214 Z" fill="#166534"/>
+      <path d="M160 148 C188 148 214 138 238 118" stroke="#166534" stroke-width="17" stroke-linecap="round" fill="none"/>
+      <circle cx="242" cy="115" r="10" fill="#0B3B22"/>
+      ${contam ? `
+      <g transform="rotate(-12 238 112)">
+        <rect x="228" y="76" width="18" height="36" rx="6" fill="#BAE6FD" stroke="#38BDF8" stroke-width="2"/>
+        <rect x="233" y="68" width="8" height="9" rx="2.5" fill="#F472B6"/>
+      </g>
+      <g transform="rotate(10 258 128)">
+        <rect x="250" y="102" width="18" height="32" rx="6" fill="#F59E0B" stroke="#D97706" stroke-width="2"/>
+        <rect x="255" y="95" width="8" height="8" rx="2.5" fill="#DB2777"/>
+        <rect x="253" y="112" width="12" height="9" rx="2" fill="#FDF2F8"/>
+      </g>` : `
+      <path d="M226 108 C236 100 250 104 252 116 C256 128 246 138 232 136 C220 134 218 118 226 108Z" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+      <path d="M230 112c6-3 12-2 16 3" fill="none" stroke="#B45309" stroke-width="2.4"/>
+      <path d="M238 98c4-6 12-6 16-1" fill="none" stroke="#4ADE80" stroke-width="4" stroke-linecap="round"/>`}
+      <rect x="10" y="10" width="146" height="22" rx="6" fill="#052E16" fill-opacity=".66"/>
+      <text x="18" y="25" font-size="10" font-weight="700" fill="#DCFCE7" font-family="monospace">CAM-1 • PEMBUANG</text>
+    </svg>`;
+  }
+
+  function wastePhotoSvg(contam){
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#08301C"/>
+      <ellipse cx="200" cy="152" rx="196" ry="148" fill="#0F5F31"/>
+      <ellipse cx="200" cy="156" rx="166" ry="122" fill="#0B3B22" stroke="#1F7A4B" stroke-width="7"/>
+      <ellipse cx="200" cy="160" rx="146" ry="104" fill="#123F28"/>
+      <path d="M82 196 C96 140 142 118 180 140 C200 112 252 114 276 146 C310 132 348 154 342 196 C318 226 262 236 200 236 C142 236 100 224 82 196Z" fill="#2F5F1E"/>
+      <path d="M104 190 C112 150 140 134 162 152 C152 174 154 190 146 200Z" fill="#4ADE80"/>
+      <path d="M158 202 C168 160 196 146 216 164 C206 186 208 200 198 208Z" fill="#22C55E"/>
+      <path d="M220 204 C230 164 258 148 278 166 C268 188 272 202 262 210Z" fill="#86EFAC"/>
+      <path d="M256 196 L294 156 L312 196Z" fill="#F97316"/>
+      <circle cx="128" cy="204" r="11" fill="#EF4444"/>
+      <circle cx="188" cy="200" r="10" fill="#DC2626"/>
+      <circle cx="286" cy="200" r="9" fill="#FDE047"/>
+      ${contam ? `
+      <g transform="rotate(-14 148 152)">
+        <rect x="136" y="122" width="24" height="50" rx="8" fill="#BAE6FD" stroke="#38BDF8" stroke-width="2.5"/>
+        <rect x="143" y="112" width="10" height="11" rx="3" fill="#F472B6"/>
+      </g>
+      <path d="M240 190 C232 154 246 136 266 142 C284 132 306 146 300 168 C320 172 326 188 318 198Z" fill="#F8FAFC" opacity=".85" stroke="#CBD5E1" stroke-width="2"/>
+      <g transform="rotate(9 322 164)">
+        <rect x="306" y="138" width="32" height="52" rx="9" fill="#F59E0B" stroke="#D97706" stroke-width="2.5"/>
+        <rect x="316" y="128" width="12" height="11" rx="3" fill="#DB2777"/>
+        <rect x="311" y="156" width="22" height="13" rx="3" fill="#FDF2F8"/>
+        <text x="322" y="165.5" text-anchor="middle" font-size="7" font-weight="800" fill="#BE185D" font-family="sans-serif">OIL</text>
+      </g>
+      <line x1="204" y1="142" x2="230" y2="112" stroke="#EC4899" stroke-width="4.5" stroke-linecap="round"/>` : `
+      <circle cx="154" cy="204" r="4" fill="#78350F" opacity=".6"/>
+      <circle cx="234" cy="204" r="4" fill="#78350F" opacity=".6"/>`}
+      <rect x="10" y="10" width="152" height="22" rx="6" fill="#052E16" fill-opacity=".72"/>
+      <text x="18" y="25" font-size="10" font-weight="700" fill="#DCFCE7" font-family="monospace">CAM-2 • PERMUKAAN</text>
+      ${contam ? `<rect x="284" y="10" width="106" height="22" rx="6" fill="#FDF2F8"/>
+      <text x="337" y="25" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DB2777" font-family="sans-serif">KONTAMINASI</text>` : ''}
+    </svg>`;
+  }
+
+  function makePhotoUrl(kind, contam){
+    const key = kind + (contam ? '_c' : '_o');
+    if(photoCache[key]) return photoCache[key];
+    const svg = kind === 'user' ? userPhotoSvg(contam) : wastePhotoSvg(contam);
+    const url = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    photoCache[key] = url;
+    return url;
+  }
+
+  /* ============================================================
+     MODE SWITCH
+  ============================================================ */
+  function setMode(mode){
+    state.mode = mode;
+    tabExplore.classList.toggle('active', mode === 'explore');
+    tabSim.classList.toggle('active', mode === 'sim');
+    panelExplore.classList.toggle('active', mode === 'explore');
+    panelSim.classList.toggle('active', mode === 'sim');
+    if(mode !== 'explore'){
+      inspectorCard.classList.remove('sheet-open');
+      backdrop.classList.remove('show');
+    }
+  }
+  tabExplore.addEventListener('click', () => setMode('explore'));
+  tabSim.addEventListener('click', () => setMode('sim'));
+
+  /* ============================================================
+     EXPLORE: ORBIT, ZOOM, VIEW, HOTSPOTS, INSPECTOR
+  ============================================================ */
+  function applyTransform(){
+    bin3d.style.setProperty('--rx', state.rx.toFixed(1) + 'deg');
+    bin3d.style.setProperty('--ry', state.ry.toFixed(1) + 'deg');
+    bin3d.style.setProperty('--zoom', state.zoom.toFixed(2));
+    viewReadout.textContent = 'Orbit ' + Math.round(state.ry) + '° • Zoom ' + Math.round(state.zoom * 100) + '%';
+  }
+
+  function setView(view){
+    state.view = view;
+    binViewport.classList.toggle('cutaway-mode', view === 'cutaway');
+    btnViewExterior.classList.toggle('active', view === 'exterior');
+    btnViewCutaway.classList.toggle('active', view === 'cutaway');
+  }
+
+  btnViewExterior.addEventListener('click', () => setView('exterior'));
+  btnViewCutaway.addEventListener('click', () => setView('cutaway'));
+
+  btnRotateLeft.addEventListener('click', () => {
+    state.ry = clamp(state.ry - 15, -55, 55);
+    applyTransform();
+  });
+  btnRotateRight.addEventListener('click', () => {
+    state.ry = clamp(state.ry + 15, -55, 55);
+    applyTransform();
+  });
+  btnZoomIn.addEventListener('click', () => {
+    state.zoom = clamp(state.zoom + 0.1, 0.75, 1.4);
+    applyTransform();
+  });
+  btnZoomOut.addEventListener('click', () => {
+    state.zoom = clamp(state.zoom - 0.1, 0.75, 1.4);
+    applyTransform();
+  });
+  btnResetView.addEventListener('click', () => {
+    state.rx = 4;
+    state.ry = -8;
+    state.zoom = 1;
+    applyTransform();
+    setView('exterior');
+  });
+
+  let drag = null;
+  binViewport.addEventListener('pointerdown', e => {
+    if(e.target.closest && e.target.closest('.hotspot')) return;
+    if(e.button !== undefined && e.button !== 0) return;
+    drag = { x:e.clientX, y:e.clientY, rx:state.rx, ry:state.ry };
+    try{ binViewport.setPointerCapture(e.pointerId); }catch(_){}
+    bin3d.style.transition = 'none';
+  });
+  binViewport.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    state.ry = clamp(drag.ry + dx * 0.35, -55, 55);
+    state.rx = clamp(drag.rx - dy * 0.18, -8, 16);
+    applyTransform();
+  });
+  function endDrag(){
+    if(!drag) return;
+    drag = null;
+    bin3d.style.transition = '';
+  }
+  binViewport.addEventListener('pointerup', endDrag);
+  binViewport.addEventListener('pointercancel', endDrag);
+  binViewport.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.zoom = clamp(state.zoom + (e.deltaY < 0 ? 0.06 : -0.06), 0.75, 1.4);
+    applyTransform();
+  }, { passive:false });
+
+  function bindHotspots(){
+    $$('.hotspot').forEach(h => {
+      h.addEventListener('click', e => {
+        e.stopPropagation();
+        selectComponent(h.dataset.comp);
+      });
+      h.addEventListener('keydown', e => {
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          selectComponent(h.dataset.comp);
+        }
+      });
+    });
+  }
+
+  function buildCompGrid(){
+    compGrid.innerHTML = COMPONENTS.map(c => `
+      <button class="comp-btn" data-comp="${c.id}" type="button">
+        <span class="comp-num">${c.num}</span>
+        <span class="comp-btn-text">
+          <strong>${c.short}</strong>
+          <span>${c.location}</span>
+        </span>
+      </button>`).join('');
+    $$('.comp-btn', compGrid).forEach(b => {
+      b.addEventListener('click', () => selectComponent(b.dataset.comp));
+    });
+  }
+
+  function renderInspector(){
+    if(!state.comp){
+      inspector.innerHTML = `
+        <div class="inspector-content inspector-overview">
+          <div class="inspector-eyebrow">Inspeksi Interaktif</div>
+          <h3>Malasa Bin 120 L</h3>
+          <p>Pilih nomor pada tong atau kartu komponen untuk melihat fungsi teknis tiap modul. Gunakan mode Cutaway untuk melihat susunan kompartemen, mesh, piston, dan tangki POC.</p>
+          <div class="overview-grid">
+            <div class="overview-stat"><span>Kapasitas</span><strong>120 L Komunal</strong></div>
+            <div class="overview-stat"><span>Telemetri</span><strong>LoRa 923 MHz</strong></div>
+            <div class="overview-stat"><span>Bukti Visual</span><strong>2× ESP32-CAM</strong></div>
+            <div class="overview-stat"><span>Retensi Data</span><strong>Auto-delete 30 Hari</strong></div>
+          </div>
+          <div class="overview-note">Malasa Spray bekerja 100% mekanis melalui tuas dan kawat sling ke engsel tutup — bebas listrik dan tanpa kode mikrokontroler tambahan.</div>
+        </div>`;
+      return;
+    }
+    const c = COMPONENTS.find(x => x.id === state.comp);
+    if(!c) return;
+    inspector.innerHTML = `
+      <div class="inspector-content">
+        <div class="inspector-top">
+          <span class="comp-num large">${c.num}</span>
+          <div>
+            <h3>${c.name}</h3>
+            <span class="loc-pill">📍 ${c.location}</span>
+          </div>
+          <button class="icon-btn" id="btnCloseInspector" type="button" aria-label="Tutup inspeksi">✕</button>
+        </div>
+        <div class="inspector-visual">${ICONS[c.id] || ''}</div>
+        <p class="comp-desc">${c.desc}</p>
+        <div class="spec-chips">${c.specs.map(s => `<span class="spec-chip">${s}</span>`).join('')}</div>
+        <div class="role-box"><strong>Peran dalam Ekosistem</strong><p>${c.role}</p></div>
+      </div>`;
+    const closeBtn = $('#btnCloseInspector');
+    if(closeBtn) closeBtn.addEventListener('click', () => selectComponent(null));
+  }
+
+  function selectComponent(id){
+    state.comp = id || null;
+    $$('.hotspot').forEach(h => h.classList.toggle('active', h.dataset.comp === state.comp));
+    $$('.comp-btn', compGrid).forEach(b => b.classList.toggle('active', b.dataset.comp === state.comp));
+    renderInspector();
+    const isMobile = window.innerWidth <= 900;
+    if(state.comp && isMobile){
+      inspectorCard.classList.add('sheet-open');
+      backdrop.classList.add('show');
+    } else {
+      inspectorCard.classList.remove('sheet-open');
+      backdrop.classList.remove('show');
+    }
+  }
+
+  backdrop.addEventListener('click', () => {
+    if(inspectorCard.classList.contains('sheet-open') || state.comp){
+      selectComponent(null);
+    }
+  });
+
+  window.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      if(inspectorCard.classList.contains('sheet-open') || state.comp){
+        selectComponent(null);
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if(window.innerWidth > 900 && inspectorCard.classList.contains('sheet-open')){
+      inspectorCard.classList.remove('sheet-open');
+      backdrop.classList.remove('show');
+    }
+  });
+
+  /* ============================================================
+     SIMULASI: TIMELINE PAUSABLE
+  ============================================================ */
+  let simToken = 0;
+  let paused = false;
+  let pauseResolvers = [];
+
+  function setPaused(v){
+    paused = !!v;
+    state.paused = paused;
+    if(!paused){
+      const rs = pauseResolvers;
+      pauseResolvers = [];
+      rs.forEach(r => r());
+    }
+  }
+
+  async function sleep(ms){
+    let remaining = ms;
+    while(remaining > 0){
+      if(paused){
+        await new Promise(r => pauseResolvers.push(r));
+        continue;
+      }
+      const chunk = Math.min(remaining, 50);
+      const t0 = performance.now();
+      await new Promise(r => setTimeout(r, chunk));
+      if(!paused){
+        remaining -= (performance.now() - t0);
+      }
+    }
+  }
+
+  btnPause.addEventListener('click', () => {
+    if(!state.simRunning) return;
+    setPaused(!state.paused);
+    btnPause.textContent = state.paused ? 'Lanjutkan Animasi' : 'Jeda Animasi';
+    pausedBadge.classList.toggle('show', state.paused);
+    simStage.classList.toggle('paused', state.paused);
+  });
+
+  /* ============================================================
+     SIMULASI: STEP, DASHBOARD, AREA, LOG, GALERI
+  ============================================================ */
+  function setStep(n){
+    $$('.step-item', stepTracker).forEach(el => {
+      const s = Number(el.dataset.step);
+      el.classList.toggle('active', s === n);
+      el.classList.toggle('completed', s < n);
+    });
+  }
+
+  function clearSteps(){
+    $$('.step-item', stepTracker).forEach(el => el.classList.remove('active', 'completed'));
+  }
+
+  function completeSteps(){
+    $$('.step-item', stepTracker).forEach(el => {
+      el.classList.remove('active');
+      el.classList.add('completed');
+    });
+  }
+
+  function ledInfo(vol){
+    if(vol >= 90) return { name:'Merah', cls:'red', badgeCls:'full', badge:'LED Merah' };
+    if(vol >= 70) return { name:'Kuning', cls:'yellow', badgeCls:'warn', badge:'LED Kuning' };
+    return { name:'Hijau', cls:'green', badgeCls:'ok', badge:'LED Hijau' };
+  }
+
+  function barColor(v){
+    return v >= 85 ? '#EC4899' : (v >= 70 ? '#F59E0B' : '#15803D');
+  }
+
+  function renderArea(){
+    const v1 = state.vol;
+    const v2 = state.otherBinVol;
+    areaBins.innerHTML = `
+      <div class="bin-row active">
+        <div class="br-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M5 7h14l-1.5 12h-11L5 7Z" stroke="#166534" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M4 7h16M9 7V5h6v2" stroke="#166534" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="br-main">
+          <strong>MALASA_RT02_01</strong>
+          <span>Gang Melati RT 02 • ${state.bat.toFixed(2)} V</span>
+        </div>
+        <div class="mini-bar"><i style="width:${v1}%;background:${barColor(v1)}"></i></div>
+        <span class="br-vol num">${v1}%</span>
+      </div>
+      <div class="bin-row">
+        <div class="br-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M5 7h14l-1.5 12h-11L5 7Z" stroke="#166534" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M4 7h16M9 7V5h6v2" stroke="#166534" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="br-main">
+          <strong>MALASA_RT03_02</strong>
+          <span>Pos Kamling RT 03 • ${state.otherBinBat.toFixed(2)} V</span>
+        </div>
+        <div class="mini-bar"><i style="width:${v2}%;background:${barColor(v2)}"></i></div>
+        <span class="br-vol num">${v2}%</span>
+      </div>`;
+    if(v1 >= 85){
+      routingText.innerHTML = '<strong>Prioritas jemput:</strong> MALASA_RT02_01 (' + v1 + '%) — siap diangkut ke rumah pembudidaya.';
+    } else if(v2 >= 85){
+      routingText.innerHTML = '<strong>Prioritas jemput:</strong> MALASA_RT03_02 (' + v2 + '%) — rute RT 03.';
+    } else {
+      routingText.innerHTML = '<strong>Prioritas jemput:</strong> belum ada tong penuh — rute normal RT 02 → RT 03.';
+    }
+  }
+
+  function refreshDashboard(){
+    const vol = state.vol;
+    const led = ledInfo(vol);
+
+    statVol.textContent = vol + '%';
+    statVolSub.textContent = 'Tong 120 L • MALASA_RT02_01';
+    statWeight.textContent = state.weight.toFixed(1) + ' kg';
+    statWeightSub.textContent = state.cycles + ' siklus (±2 kg) • target 120 L';
+
+    const need = Math.max(0, Math.ceil((0.85 * MAX_WEIGHT - state.weight) / 2));
+    if(vol >= 100 || state.weight >= MAX_WEIGHT){
+      statEta.textContent = 'Tong Penuh';
+      statEtaSub.textContent = 'Segera jadwalkan pengangkutan';
+    } else if(need <= 0){
+      statEta.textContent = 'Ambang 85% Tercapai';
+      statEtaSub.textContent = 'Notifikasi jemput siap dikirim';
+    } else {
+      statEta.textContent = need + ' siklus lagi';
+      statEtaSub.textContent = '±' + (need * 2).toFixed(0) + ' kg menuju ambang 85%';
+    }
+
+    activePct.textContent = vol + '%';
+    activeBar.style.width = vol + '%';
+    activeBar.className = 'bar-fill' + (vol >= 85 ? ' full' : (vol >= 70 ? ' warn' : ''));
+    activeWeight.textContent = state.weight.toFixed(1) + ' kg';
+    activeBat.textContent = state.bat.toFixed(2) + ' V';
+
+    let statusText, statusCls;
+    if(vol >= 85){ statusText = 'PENUH • SIAP ANGKUT'; statusCls = 'full'; }
+    else if(vol >= 70){ statusText = 'SEDANG'; statusCls = 'warn'; }
+    else if(vol > 0){ statusText = 'AMAN'; statusCls = 'ok'; }
+    else { statusText = 'KOSONG • SIAP DIGUNAKAN'; statusCls = 'ok'; }
+    activeStatus.textContent = statusText;
+    activeStatus.className = 'badge ' + statusCls;
+    activeLed.textContent = led.badge;
+    activeLed.className = 'badge ' + led.badgeCls;
+
+    hudCap.textContent = vol + '%';
+    hudCap.className = led.cls;
+    hudLed.textContent = led.name;
+    hudLed.className = led.cls;
+    hudWeight.textContent = state.weight.toFixed(1) + ' kg';
+
+    ledG.style.opacity = led.name === 'Hijau' ? '1' : '0.18';
+    ledY.style.opacity = led.name === 'Kuning' ? '1' : '0.18';
+    ledR.style.opacity = led.name === 'Merah' ? '1' : '0.18';
+
+    const lvl = clamp(0.06 + (state.weight / MAX_WEIGHT) * 0.84, 0.06, 0.92);
+    simLiquid.style.transform = 'scaleY(' + lvl.toFixed(3) + ')';
+
+    activeContamAlert.classList.toggle('show', state.contamEvents > 0);
+    if(state.contamEvents > 0){
+      activeContamText.textContent = state.contamEvents + ' event terindikasi kontaminasi — perlu audit foto (plastik / minyak jelantah).';
+    }
+
+    renderArea();
+  }
+
+  function addLog(msg, cls){
+    const t = new Date().toLocaleTimeString('id-ID', { hour12:false });
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = '<span class="log-time">' + t + '</span><span class="' + (cls || 'log-gray') + '">' + msg + '</span>';
+    logList.prepend(div);
+    while(logList.children.length > 40) logList.lastChild.remove();
+  }
+
+  function seedLogs(){
+    logList.innerHTML = '';
+    addLog('pg_cron: auto-delete waste_events > 30 hari terjadwal 02:00', 'log-gray');
+    addLog('LoRaWAN Gateway RT02 (rumah pembudidaya) terhubung', 'log-blue');
+    addLog('Node MALASA_RT02_01 online • LoRa 923 MHz (AS923)', 'log-green');
+  }
+
+  function updateGalleryCount(){
+    const total = galleryList.children.length;
+    galleryCount.textContent = total + ' event' + (state.contamEvents ? ' • ' + state.contamEvents + ' kontaminasi' : '');
+  }
+
+  function createEvent(contam, vol){
+    state.eventSeq++;
+    const now = new Date();
+    const stamp = now.toLocaleString('id-ID', {
+      day:'2-digit', month:'short', year:'numeric',
+      hour:'2-digit', minute:'2-digit', second:'2-digit'
+    });
+    const delDate = new Date(now.getTime() + 30 * 864e5).toLocaleDateString('id-ID', {
+      day:'2-digit', month:'short', year:'numeric'
+    });
+    const id = 'EVT-' + String(state.eventSeq).padStart(3, '0');
+    const urlUser = makePhotoUrl('user', contam);
+    const urlWaste = makePhotoUrl('waste', contam);
+
+    const badge = contam
+      ? '<span class="badge pink">Indikasi Kontaminasi</span>'
+      : '<span class="badge ok">Organik Aman</span>';
+    const ai = contam
+      ? '<span class="ai-status bad"><span class="ai-dot"></span>AI: Indikasi plastik / minyak jelantah</span>'
+      : '<span class="ai-status ok"><span class="ai-dot"></span>AI: Organik aman</span>';
+
+    const el = document.createElement('article');
+    el.className = 'event-card event-enter' + (contam ? ' contam' : '');
+    el.innerHTML = `
+      <div class="event-head">
+        <span class="event-id">${id} • MALASA_RT02_01</span>
+        ${badge}
+      </div>
+      <div class="event-meta">
+        <span>🕒 ${stamp}</span><span class="sep"></span>
+        <span>+2 kg • ${vol}%</span><span class="sep"></span>
+        <span>LoRa evt=1 • ${state.bat.toFixed(2)} V</span>
+      </div>
+      <div class="photo-pair">
+        <figure class="photo-card${contam ? ' contam-photo' : ''}">
+          <div class="photo-frame">
+            <img src="${urlUser}" alt="Foto pembuang sampah oleh kamera luar">
+            <span class="photo-tag">FOTO A • PEMBUANG</span>
+          </div>
+          <figcaption><span>Kamera Luar (role=user)</span><code>user.jpg</code></figcaption>
+        </figure>
+        <figure class="photo-card${contam ? ' contam-photo' : ''}">
+          <div class="photo-frame">
+            <img src="${urlWaste}" alt="Foto permukaan sampah oleh kamera dalam">
+            <span class="photo-tag">${contam ? 'FOTO B • KONTAMINASI' : 'FOTO B • PERMUKAAN'}</span>
+          </div>
+          <figcaption><span>Kamera Dalam (role=waste)</span><code>waste.jpg</code></figcaption>
+        </figure>
+      </div>
+      <div class="event-foot">
+        <span class="retention-line">🗑 Auto-delete: <strong class="num">30 hari</strong> • sisa 30 hari (${delDate})</span>
+        ${ai}
+      </div>`;
+    galleryList.prepend(el);
+    galleryEmpty.style.display = 'none';
+    updateGalleryCount();
+    setTimeout(() => el.classList.remove('event-enter'), 520);
+  }
+
+  /* ============================================================
+     RESET & RUN SIMULASI
+  ============================================================ */
+  function resetSimulation(silent){
+    simToken++;
+    setPaused(false);
+    state.simRunning = false;
+    state.weight = 0;
+    state.vol = 0;
+    state.cycles = 0;
+    state.contamEvents = 0;
+    state.eventSeq = 0;
+    state.bat = 3.92;
+
+    ['lid-open','pressed','waste-in','scenario-organic','scenario-contam',
+     'spraying','flash-out','flash-in','dripping','sonar-on','paused']
+      .forEach(c => simStage.classList.remove(c));
+
+    pausedBadge.classList.remove('show');
+    pipeline.classList.remove('active');
+
+    hudLid.textContent = 'Tertutup';
+    hudLid.className = '';
+    hudSpray.textContent = 'Standby';
+    hudSpray.className = '';
+
+    scenarioBadge.classList.remove('pink');
+    scenarioText.textContent = 'Skenario Organik ±2 kg';
+
+    clearSteps();
+
+    galleryList.innerHTML = '';
+    galleryEmpty.style.display = '';
+    updateGalleryCount();
+
+    btnSimOrganic.disabled = false;
+    btnSimContam.disabled = false;
+    btnPause.disabled = true;
+    btnPause.textContent = 'Jeda Animasi';
+
+    refreshDashboard();
+    seedLogs();
+    if(!silent){
+      addLog('Simulasi direset — tong kembali ke kondisi awal (0%)', 'log-gray');
+    }
+  }
+
+  async function runSimulation(contam){
+    if(state.simRunning) return;
+    const token = ++simToken;
+    state.simRunning = true;
+    state.scenario = contam ? 'contam' : 'organic';
+    setPaused(false);
+
+    btnSimOrganic.disabled = true;
+    btnSimContam.disabled = true;
+    btnPause.disabled = false;
+    btnPause.textContent = 'Jeda Animasi';
+    pausedBadge.classList.remove('show');
+    simStage.classList.remove('paused');
+
+    scenarioBadge.classList.toggle('pink', contam);
+    scenarioText.textContent = contam ? 'Skenario Kontaminasi (Plastik / Jelantah)' : 'Skenario Organik ±2 kg';
+
+    ['lid-open','pressed','waste-in','spraying','flash-out','flash-in','dripping','sonar-on']
+      .forEach(c => simStage.classList.remove(c));
+    simStage.classList.remove('scenario-organic', 'scenario-contam');
+    simStage.classList.add(contam ? 'scenario-contam' : 'scenario-organic');
+
+    clearSteps();
+    pipeline.classList.remove('active');
+
+    await sleep(60);
+    if(token !== simToken) return;
+
+    /* STEP 1 — Tutup terbuka & Malasa Spray mekanis */
+    setStep(1);
+    simStage.classList.add('lid-open');
+    hudLid.textContent = 'Terbuka';
+    hudLid.className = 'pink';
+    addLog('Limit switch: tutup dibuka (LOW) → memicu Malasa Spray mekanis', 'log-pink');
+
+    await sleep(dur(260));
+    if(token !== simToken) return;
+
+    simStage.classList.add('spraying');
+    hudSpray.textContent = 'Aktif (mekanis)';
+    hudSpray.className = 'pink';
+    addLog('Malasa Spray: tuas + kawat sling menyemprot eco-enzyme (100% mekanis)', 'log-pink');
+
+    await sleep(dur(950));
+    if(token !== simToken) return;
+
+    simStage.classList.remove('spraying');
+    hudSpray.textContent = 'Standby';
+    hudSpray.className = '';
+
+    /* STEP 2 — Kamera luar memotret pembuang */
+    setStep(2);
+    simStage.classList.add('flash-out');
+    addLog('ESP32-CAM Luar (role=user): memotret pembuang sampah...', 'log-blue');
+
+    await sleep(dur(680));
+    if(token !== simToken) return;
+
+    simStage.classList.remove('flash-out');
+    addLog('Upload foto pembuang via Wi-Fi HTTPS → /v1/upload-photo (role=user)', 'log-green');
+
+    /* STEP 3 — Input ±2 kg, filtrasi mesh, piston press */
+    setStep(3);
+    simStage.classList.add('waste-in');
+    addLog(
+      contam
+        ? 'Input ±2 kg (simulasi): terlihat plastik & minyak jelantah bercampur organik'
+        : 'Input ±2 kg sampah organik masuk kompartemen atas',
+      contam ? 'log-pink' : 'log-green'
+    );
+
+    state.weight = +(state.weight + 2).toFixed(1);
+    state.cycles++;
+    refreshDashboard();
+
+    await sleep(dur(520));
+    if(token !== simToken) return;
+
+    simStage.classList.add('dripping');
+    addLog('Filtrasi mesh stainless 1,5 mm: cairan lindi menetes ke tangki bawah (POC)', 'log-blue');
+
+    await sleep(dur(650));
+    if(token !== simToken) return;
+
+    simStage.classList.add('pressed');
+    addLog('Tuas piston / French press menekan & memadatkan sampah ±2 kg', 'log-gray');
+
+    await sleep(dur(900));
+    if(token !== simToken) return;
+
+    /* STEP 4 — Tutup menutup, kamera dalam, sensor ultrasonik */
+    setStep(4);
+    simStage.classList.remove('lid-open');
+    hudLid.textContent = 'Tertutup';
+    hudLid.className = '';
+
+    await sleep(dur(560));
+    if(token !== simToken) return;
+
+    simStage.classList.add('flash-in');
+    simStage.classList.add('sonar-on');
+    addLog('ESP32-CAM Dalam (role=waste): memotret permukaan sampah', 'log-blue');
+
+    await sleep(dur(260));
+    if(token !== simToken) return;
+
+    state.vol = clamp(Math.round((state.weight / MAX_WEIGHT) * 100), 0, 100);
+    state.bat = Math.max(3.62, +(state.bat - 0.01).toFixed(2));
+    refreshDashboard();
+
+    const led = ledInfo(state.vol);
+    addLog(
+      'HC-SR04: kapasitas ' + state.vol + '% • LED ' + led.name,
+      state.vol >= 90 ? 'log-pink' : (state.vol >= 70 ? 'log-gray' : 'log-green')
+    );
+
+    await sleep(dur(700));
+    if(token !== simToken) return;
+
+    simStage.classList.remove('flash-in');
+
+    /* STEP 5 — LoRa telemetry & event dashboard */
+    setStep(5);
+    pipeline.classList.add('active');
+    addLog(
+      'LoRa 923 MHz → LoRaWAN Gateway: {"bin":"MALASA_RT02_01","vol":' +
+      state.vol + ',"evt":1,"bat":' + state.bat.toFixed(2) + '}',
+      'log-blue'
+    );
+
+    await sleep(dur(720));
+    if(token !== simToken) return;
+
+    if(contam){
+      state.contamEvents++;
+      addLog('AI Contamination Check: INDIKASI KONTAMINASI (plastik / minyak jelantah)', 'log-pink');
+    } else {
+      addLog('AI Contamination Check: Organik aman', 'log-green');
+    }
+
+    createEvent(contam, state.vol);
+    updateGalleryCount();
+    refreshDashboard();
+
+    addLog('FastAPI /v1/lora-telemetry: status tong diperbarui di dasbor', 'log-green');
+    addLog('PostgreSQL waste_events: metadata + 2 URL foto tersimpan (retensi 30 hari)', 'log-gray');
+
+    await sleep(dur(650));
+    if(token !== simToken) return;
+
+    pipeline.classList.remove('active');
+    simStage.classList.remove('dripping');
+    completeSteps();
+
+    state.simRunning = false;
+    btnSimOrganic.disabled = false;
+    btnSimContam.disabled = false;
+    btnPause.disabled = true;
+    btnPause.textContent = 'Jeda Animasi';
+    pausedBadge.classList.remove('show');
+    setPaused(false);
+    addLog('Siklus selesai • siap untuk simulasi berikutnya', 'log-gray');
+  }
+
+  btnSimOrganic.addEventListener('click', () => runSimulation(false));
+  btnSimContam.addEventListener('click', () => runSimulation(true));
+  btnResetSim.addEventListener('click', () => resetSimulation(false));
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  buildCompGrid();
+  bindHotspots();
+  renderInspector();
+  applyTransform();
+  setView('exterior');
+  resetSimulation(true);
+
+})();
+</script>
+</body>
+</html>
