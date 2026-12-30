@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malasa Bin 120L · Enov KSKM UNEJ 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   STYLES: warna, tata letak (top bar, rail, panggung, strip)
+   ========================================================= */
+:root{
+  --white:#FFFFFF; --off:#F8FAF9; --g700:#15803D; --g800:#166534; --g100:#DCFCE7; --g50:#ECFDF5; --ink:#052E16;
+  --pink:#DB2777; --pink2:#EC4899; --pink50:#FDF2F8; --line:#DDE7E1; --muted:#547062; --amber:#B45309; --red:#B91C1C;
+  --ease:cubic-bezier(.2,.7,.3,1); --panel:420px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--off);
+  font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#app{display:grid;height:100vh;height:100dvh;grid-template-columns:60px 1fr;grid-template-rows:68px 1fr 136px}
+
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--white);border-bottom:1px solid var(--line);z-index:6}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.brand b{font-size:24px;font-weight:800;letter-spacing:-.04em;color:var(--g800)}
+.brand b i{color:var(--pink2);font-style:normal}
+.brand span{font-size:11px;color:var(--muted)}
+.seg{display:flex;margin:0 auto;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--off)}
+.seg button{padding:6px 14px;border-radius:6px;font-weight:600;white-space:nowrap;transition:background .2s var(--ease)}
+.seg button.on{background:var(--g800);color:var(--white)}
+.acts{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--white);font-weight:600;white-space:nowrap;transition:transform .2s var(--ease),border-color .2s,background .2s}
+.btn:hover{border-color:var(--g700);transform:translateY(-1px)}
+.btn.pri{background:var(--g700);border-color:var(--g700);color:var(--white)}
+.btn.on{border-color:var(--pink);background:var(--pink50);color:var(--pink)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.badge{background:var(--pink);color:#fff;border-radius:9px;font-size:10px;padding:0 6px;font-weight:700}
+.badge:empty{display:none}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#rail{grid-row:2/4;background:var(--white);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:4px;z-index:5}
+#rail button{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--muted);transition:background .2s}
+#rail button:hover{background:var(--g50);color:var(--g800)}
+#rail button.on{background:var(--g100);color:var(--g800)}
+#rail .vt{margin-top:auto;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;color:var(--muted);display:flex;gap:22px;padding:10px 0}
+
+#stage{grid-column:2;grid-row:2;position:relative;overflow:hidden;background:linear-gradient(#FFFFFF 0%,#F3F8F5 62%,#E9F2EC 100%);min-height:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#gl:active{cursor:grabbing}
+#hot{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;transform:translate(-7px,-50%);font-size:11px;font-weight:600}
+.pin i{width:14px;height:14px;border-radius:50%;background:var(--white);border:4px solid var(--g700);flex:none}
+.pin span{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:2px 7px;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:.2s var(--ease);pointer-events:none}
+.pin:hover span,.pin:focus-visible span,.pin.key span{opacity:1;transform:none}
+.pin.pk i{border-color:var(--pink)}
+.pin.l span{position:absolute;right:20px}
+#hot .pin.up span{top:-30px}
+.left-note,.hero{position:absolute;z-index:2;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.left-note{left:28px;top:12%;width:210px}
+.left-note .no{font-weight:600;border-top:2px solid var(--g700);padding-top:8px;margin-bottom:10px}
+.left-note select{width:100%;margin:4px 0 8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--white)}
+.hero{right:32px;top:16%;width:270px}
+.hero .chip{display:inline-block;background:var(--pink50);color:var(--pink);border-radius:6px;padding:4px 10px;font-weight:700;font-size:11px}
+.hero h1{font-size:28px;line-height:1.15;letter-spacing:-.03em;margin:12px 0 10px}
+.hero p{color:var(--muted);margin-bottom:14px}
+#app.panel-open .left-note,#app.panel-open .hero,#app.focus .left-note,#app.focus .hero{opacity:0;pointer-events:none;transform:translateY(8px)}
+.tools{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.tools button{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--white);display:grid;place-items:center;font-size:18px}
+.tools button.on{background:var(--pink50);border-color:var(--pink);color:var(--pink)}
+.hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap;pointer-events:none}
+#app.panel-open .hint{display:none}
+
+#dock{position:absolute;left:50%;bottom:12px;transform:translate(-50%,16px);width:min(470px,calc(100% - 130px));background:var(--white);border:1px solid var(--line);border-top:3px solid var(--pink);border-radius:12px;padding:10px 14px;z-index:4;opacity:0;pointer-events:none;transition:.26s var(--ease);max-height:46%;overflow:auto}
+#app.focus #dock{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#app.focus.panel-open #dock{left:calc(50% + var(--panel)/2);width:min(470px,calc(100% - var(--panel) - 90px))}
+#dock h3{font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.rng{display:grid;grid-template-columns:auto 1fr 74px;gap:10px;align-items:center;margin-top:8px;width:100%}
+.rng output{text-align:right;font-weight:700}
+input[type=range]{accent-color:var(--g700);width:100%}
+.note{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+#panel{position:absolute;left:60px;top:68px;bottom:0;width:var(--panel);background:var(--white);border-right:1px solid var(--line);z-index:5;display:flex;flex-direction:column;transform:translateX(-24px);opacity:0;visibility:hidden;transition:transform .26s var(--ease),opacity .26s var(--ease),visibility 0s .26s}
+#app.panel-open #panel{transform:none;opacity:1;visibility:visible;transition:transform .26s var(--ease),opacity .26s var(--ease)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 8px}
+.ph h2{font-size:17px;letter-spacing:-.02em}
+.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{padding:8px 8px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-size:12px}
+.tabs button.on{color:var(--ink);border-color:var(--pink)}
+#body{overflow:auto;padding:14px 18px 28px;flex:1;min-height:0}
+.anim>*{animation:in .28s var(--ease) both}
+.anim>*:nth-child(2){animation-delay:.03s}.anim>*:nth-child(3){animation-delay:.06s}.anim>*:nth-child(4){animation-delay:.09s}.anim>*:nth-child(n+5){animation-delay:.12s}
+@keyframes in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+h4{font-size:13px;margin:16px 0 6px}
+#body h4:first-child{margin-top:0}
+p+p{margin-top:8px}
+dl{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;margin:8px 0}
+dt{color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px;background:var(--white);transition:transform .2s var(--ease),border-color .2s}
+.card.hov:hover{transform:translateY(-2px);border-color:var(--g700)}
+.card.sel{border-color:var(--pink);background:var(--pink50)}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;background:var(--g100);color:var(--g800);white-space:nowrap}
+.tag.y{background:#FEF3C7;color:var(--amber)}
+.tag.r{background:#FEE2E2;color:var(--red)}
+.tag.p{background:var(--pink50);color:var(--pink);border:1px solid #FBCFE8}
+.tag.n{background:var(--off);color:var(--muted);border:1px solid var(--line)}
+.bar{height:6px;background:var(--g50);border-radius:4px;overflow:hidden;margin:7px 0}
+.bar i{display:block;height:100%;background:var(--g700);transition:width .3s var(--ease)}
+.bar i.y{background:#D97706}.bar i.r{background:var(--red)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metrics .card{margin:0}
+.metrics b{display:block;font-size:22px;letter-spacing:-.02em}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
+.warn{background:var(--pink50);border:1px solid #FBCFE8;border-radius:10px;padding:10px 12px;margin:8px 0}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.photos figure svg{width:100%;aspect-ratio:4/3;border-radius:7px;display:block}
+.photos figcaption{font-size:10.5px;color:var(--muted);margin-top:2px}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 12px 34px}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;background:var(--g100);color:var(--g800);display:grid;place-items:center;font-weight:800;font-size:11px}
+ol.steps li.live{background:var(--pink50);border-radius:8px}
+ol.steps li.live:before{background:var(--pink);color:#fff}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+td:last-child,th:last-child{text-align:right}
+.money{width:108px;text-align:right;border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+.field{border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;background:var(--white)}
+.total{font-size:24px;font-weight:800;letter-spacing:-.02em}
+ul{padding-left:18px}
+
+#strip{grid-column:2;grid-row:3;display:grid;grid-template-columns:1.25fr 128px 1fr;background:var(--white);border-top:1px solid var(--line);min-height:0;transition:padding-left .26s var(--ease)}
+#app.panel-open #strip{padding-left:var(--panel);grid-template-columns:1fr 0 1fr}
+#app.panel-open #thumb{visibility:hidden;padding:0}
+#strip>div{padding:12px 18px;overflow:hidden;min-width:0}
+#strip h5{font-size:11px;color:var(--muted);margin-bottom:6px}
+#thumb{padding:8px!important;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#thumb svg{width:100%;height:100%;border-radius:8px}
+.log{display:flex;gap:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log time{color:var(--muted);flex:none}
+.log span{overflow:hidden;text-overflow:ellipsis}
+
+#toast{position:fixed;right:16px;top:78px;z-index:20;background:var(--ink);color:#fff;border-radius:9px;padding:9px 14px;max-width:310px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:.24s var(--ease)}
+#toast.show{opacity:1;transform:none}
+#nogl{position:absolute;inset:30% 10% auto;text-align:center;display:none}
+
+@media (max-width:1100px){ :root{--panel:370px} .hero{width:220px;right:16px}.hero h1{font-size:22px}.left-note{left:16px;width:170px}.brand span{display:none} }
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr 84px}
+  header{flex-wrap:wrap;padding:8px 10px;gap:8px}
+  .seg{order:3;width:100%}.seg button{flex:1;padding:6px}
+  .acts{margin-left:auto}.acts .btn{padding:7px 9px}.acts .lbl-r{display:none}
+  #rail,.hero,.hint,#thumb{display:none!important}
+  #stage,#strip{grid-column:1}
+  #strip,#app.panel-open #strip{grid-template-columns:1fr;padding-left:0}
+  #strip>div:first-child{display:none}
+  #strip>div{padding:8px 12px}
+  .left-note{top:8px;left:10px;width:170px}.left-note .no,.left-note .note{display:none}
+  #panel{left:0;right:0;width:auto;top:auto;height:42dvh;border-top:2px solid var(--g700);border-right:0;transform:translateY(30px)}
+  #dock,#app.focus.panel-open #dock{left:50%;width:calc(100% - 16px);bottom:8px;max-height:52%}
+  #app.focus .tools{bottom:auto;top:8px}
+  #app.focus.panel-open #dock{bottom:var(--lift,8px);max-height:140px}
+  #binNow{display:none}
+  #toast{left:12px;right:12px;top:100px;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){ *,*:before,*:after{animation:none!important;transition-duration:0s!important;transition-delay:0s!important} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><b>Malasa<i>.</i></b><span>Enov KSKM UNEJ 2027</span></div>
+    <div class="seg" role="group" aria-label="Tampilan tong">
+      <button id="vExt" class="on" data-act="view" data-v="ext">Tampilan Luar</button>
+      <button id="vInt" data-act="view" data-v="int">Dalam &amp; Komponen</button>
+    </div>
+    <div class="acts">
+      <button class="btn" id="bInfo" data-act="panel" data-v="info">Informasi</button>
+      <button class="btn pri" id="bApp" data-act="panel" data-v="app">Malasa App <span class="badge" id="badge"></span></button>
+      <button class="btn" data-act="reset" title="Reset tampilan dan gerakan">↺<span class="lbl-r">Reset</span></button>
+    </div>
+  </header>
+
+  <nav id="rail" aria-label="Pintasan">
+    <button data-act="panel" data-v="list" id="rList" title="Daftar komponen"></button>
+    <button data-act="view" data-v="ext" id="rExt" title="Tampilan luar"></button>
+    <button data-act="view" data-v="int" id="rInt" title="Tampilan dalam"></button>
+    <button data-act="panel" data-v="info" id="rInfo" title="Informasi"></button>
+    <button data-act="panel" data-v="app" id="rApp" title="Malasa App"></button>
+    <div class="vt"><span>LoRa 923 MHz</span><span>Wi-Fi foto</span></div>
+  </nav>
+
+  <main id="stage">
+    <canvas id="gl" aria-label="Model 3D Malasa Bin 120 liter. Seret untuk memutar."></canvas>
+    <div id="hot"></div>
+    <div id="nogl">Peramban ini tidak dapat menjalankan WebGL. Panel Informasi dan Malasa App tetap dapat dipakai.</div>
+    <div class="left-note">
+      <div class="no">/01 Tong yang ditampilkan</div>
+      <select id="binSel" aria-label="Pilih tong"></select>
+      <div id="binNow"></div>
+    </div>
+    <div class="hero">
+      <span class="chip">Malasa Bin · 120 L</span>
+      <h1>Sampah organik terpilah, terpantau, siap untuk maggot.</h1>
+      <p>Ketuk bagian tong untuk memperbesar, menggerakkan, dan membaca fungsinya.</p>
+      <button class="btn pri" data-act="flow">▶ Putar alur pembuangan</button>
+    </div>
+    <div class="hint">Seret: putar · Scroll/cubit: zoom · Shift+seret/dua jari: geser</div>
+    <div class="tools">
+      <button data-act="zoom" data-v="-1" title="Perbesar">+</button>
+      <button data-act="zoom" data-v="1" title="Perkecil">−</button>
+      <button data-act="labels" id="tLab" class="on" title="Tampilkan penanda">◎</button>
+      <button data-act="explode" id="tEx" title="Urai komponen">⇕</button>
+      <button data-act="camreset" title="Reset sudut pandang">⌂</button>
+    </div>
+    <div id="dock" aria-live="polite"></div>
+  </main>
+
+  <aside id="panel" aria-label="Panel rincian">
+    <div class="ph"><h2 id="ptitle"></h2><button class="btn sm" data-act="close">Tutup ✕</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="body"></div>
+  </aside>
+
+  <footer id="strip">
+    <div><h5>Aktivitas terkini</h5><div id="logMini"></div></div>
+    <div id="thumb" title="Foto permukaan sampah terakhir (ilustrasi)"></div>
+    <div><h5 id="sumTitle">Status tong</h5><div id="sum"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm" data-act="apptab" data-v="pay">Bayar per kg</button>
+        <button class="btn sm" data-act="apptab" data-v="photo">Bukti foto</button>
+        <button class="btn sm" data-act="flow">▶ Alur</button>
+      </div>
+    </div>
+  </footer>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   DATA & STATE
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DAY=864e5, RETAIN=30, DEPTH_CM=75;
+const CAP_L=120, DENSITY=0.45, CAP_KG=CAP_L*DENSITY;   // kapasitas tong; massa jenis = asumsi
+
+const ICON={
+ list:'<path d="M4 7h16M4 12h11M4 17h16"/>',
+ ext:'<path d="M6 8h12l-1.5 12h-9zM5 8V5h14v3M9 3h6"/>',
+ int:'<path d="M6 4h12v16H6zM6 13h12M9 16h.01M14 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ app:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 17h4"/>'
+};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24">${ICON[n]}</svg>`;
+
+/* Komponen: nama, letak, fungsi, peran */
+const C={
+ body:{n:'Bodi HDPE 120 L',loc:'Struktur luar',f:'Drum komunal beroda dari HDPE sebagai rangka seluruh komponen. Terbagi menjadi kompartemen atas (padat) dan bawah (cair).',r:'Pemisahan padat-cair',ext:1},
+ lid:{n:'Tutup tong',loc:'Atas, berengsel di belakang',f:'Membuka dan menutup akses pembuangan. Geraknya memicu limit/reed switch dan menarik tuas serta kawat sling Malasa Spray.',r:'Pemicu foto dan pengendalian bau',ext:1},
+ filter:{n:'Unit filter karbon aktif',loc:'Di atas tutup, sisi belakang',f:'Menyerap sebagian gas berbau dari udara yang keluar lewat ventilasi tutup.',r:'Pengendalian bau',ext:1},
+ piston:{n:'Tuas piston / press',loc:'Menembus tengah tutup',f:'Ditekan manual saat tutup tertutup. Pelat piston memadatkan sampah dan memeras cairannya.',r:'Pengepresan',ext:1},
+ led:{n:'Indikator LED',loc:'Panel depan',f:'Dikendalikan ESP32. Hijau bila volume di bawah 70%, kuning 70–89%, merah 90% ke atas.',r:'Status kapasitas di lokasi',ext:1},
+ camOuter:{n:'Kamera pembuang',loc:'Depan atas (luar)',f:'ESP32-CAM OV2640 dengan peran "user". Bangun dari deep sleep saat tutup dibuka, mengambil 1 foto JPEG, lalu mengunggahnya lewat Wi-Fi.',r:'Foto 1: bukti pembuang',ext:1,key:1},
+ camInner:{n:'Kamera permukaan sampah',loc:'Dinding belakang dalam, kompartemen atas',f:'ESP32-CAM OV2640 dengan peran "waste". Memotret permukaan sampah saat tutup ditutup dan mengunggahnya lewat Wi-Fi.',r:'Foto 2: audit kontaminasi',key:1},
+ sensor:{n:'Sensor ultrasonik HC-SR04',loc:'Dinding belakang dalam, dekat bibir tong',f:'Mengukur jarak ke permukaan sampah. Volume (%) = (75 cm − jarak) ÷ 75 cm × 100.',r:'Pemantauan volume'},
+ switch:{n:'Saklar pemicu tutup',loc:'Bibir depan tong',f:'Limit/reed switch pada GPIO 25. Sinyal LOW berarti tutup dibuka.',r:'Pemicu kamera dan telemetri'},
+ spray:{n:'Malasa Spray',loc:'Belakang, terhubung ke engsel tutup',f:'Botol eco-enzyme dengan nosel ke dalam tong. Tuas dan kawat sling menarik pelatuk saat tutup dibuka. 100% mekanis, tanpa listrik dan tanpa kode mikrokontroler.',r:'Pengendalian bau',key:1},
+ chamber:{n:'Kompartemen atas',loc:'Di atas saringan',f:'Wadah sampah organik padat. Kedalaman efektif pada firmware adalah 75 cm.',r:'Penampungan pakan maggot'},
+ mesh:{n:'Saringan stainless mesh 1,5 mm',loc:'Sekat antara dua kompartemen',f:'Pelat stainless berlubang kecil: cairan lolos ke bawah, padatan tertahan. Lubang pada model diperbesar agar terlihat.',r:'Pemisahan padat-cair'},
+ tank:{n:'Tangki air lindi / POC',loc:'Kompartemen bawah',f:'Menampung cairan hasil saringan dan perasan untuk dipanen sebagai bahan pupuk organik cair.',r:'Penampungan cairan'},
+ tap:{n:'Keran panen lindi / POC',loc:'Depan bawah',f:'Dibuka manual untuk memanen cairan dari tangki bawah.',r:'Panen POC',ext:1},
+ elec:{n:'ESP32 + LoRa + baterai',loc:'Kotak kedap air di sisi kanan',f:'ESP32 membaca sensor dan saklar, mengatur LED, memicu kamera, dan mengirim telemetri lewat radio SX1276. Heartbeat tiap 5 menit.',r:'Komunikasi data',ext:1},
+ antenna:{n:'Antena LoRa',loc:'Sisi kanan atas',f:'Memancarkan paket ringkas (ID tong, volume, event, tegangan baterai) pada 923 MHz menuju gateway. Foto tidak lewat LoRa.',r:'Komunikasi data',ext:1},
+ wheels:{n:'Roda tong',loc:'Bawah',f:'Dua roda besar belakang dan dua roda kecil depan untuk memindahkan tong saat dibersihkan atau dipanen.',r:'Mobilitas',ext:1}
+};
+
+function seedState(){
+  const now=Date.now(), ev=(id,bin,days,vol,k,min)=>({id,bin,t:now-days*DAY-min*6e4,vol,k,seed:id*97+13});
+  return {
+    offset:0, gateway:true, tariff:250, seq:120,
+    bins:[
+      {id:'MALASA_RT02_01',loc:'Gang Melati RT 02',vol:88,bat:3.92,tank:46,x:30,y:36},
+      {id:'MALASA_RT03_02',loc:'Pos Kamling RT 03',vol:42,bat:4.01,tank:22,x:70,y:28},
+      {id:'MALASA_RT01_01',loc:'Balai RT 01 (contoh)',vol:73,bat:3.86,tank:35,x:22,y:74},
+      {id:'MALASA_RT04_01',loc:'Depan warung RT 04 (contoh)',vol:93,bat:3.77,tank:58,x:76,y:70}
+    ],
+    events:[
+      ev(101,'MALASA_RT02_01',0,88,null,35), ev(102,'MALASA_RT04_01',0,93,'plastik',80),
+      ev(103,'MALASA_RT03_02',1,42,'bersih',10), ev(104,'MALASA_RT01_01',2,73,'jelantah',200),
+      ev(105,'MALASA_RT02_01',6,61,'bersih',0), ev(106,'MALASA_RT03_02',29,30,'bersih',0)
+    ],
+    tx:[{id:'TRX-0007',bin:'MALASA_RT03_02',kg:14,rate:250,total:3500,t:now-3*DAY}],
+    logs:[
+      {t:now-35*6e4,m:'MALASA_RT02_01: volume 88%, siap angkut'},
+      {t:now-80*6e4,m:'MALASA_RT04_01: foto ditandai kontaminasi plastik',p:1},
+      {t:now-3*DAY,m:'Pembayaran TRX-0007 Rp3.500 tercatat'}
+    ]
+  };
+}
+let S=seedState();
+const UI={mode:'ext',panel:null,focus:null,labels:true,explode:false,appTab:'dash',infoTab:'int',pay:{bin:null,kg:0,confirm:false,done:null},flowStep:-1,binIdx:0};
+
+const nowSim=()=>Date.now()+S.offset;
+const bin=()=>S.bins[UI.binIdx];
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const num=(n,d=1)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
+const kgOf=b=>b.vol/100*CAP_KG;
+const clock=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+/* Ambang label mengikuti backend (85/70); ambang LED mengikuti firmware (90/70) */
+const status=v=>v>=85?['PENUH - SIAP ANGKUT','r']:v>=70?['SEDANG','y']:['AMAN',''];
+const ledOf=v=>v>=90?'Merah':v>=70?'Kuning':'Hijau';
+const KLABEL={null:['Belum diperiksa','n'],bersih:['Bersih',''],plastik:['Kontaminasi plastik','p'],jelantah:['Kontaminasi minyak jelantah','p']};
+
+function addLog(m,p){S.logs.unshift({t:nowSim(),m,p});S.logs.length=Math.min(S.logs.length,30);refresh();}
+let toastT;
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600);}
+function cleanup(){const n=S.events.length;S.events=S.events.filter(e=>nowSim()-e.t<=RETAIN*DAY);return n-S.events.length;}
+
+/* ---------- Ilustrasi foto (SVG, data simulasi) ---------- */
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647;}
+function photoUser(e){
+  const r=rnd(e.seed), shirt=['#3B6EA8','#7A4F9A','#B4552D','#2F7D68'][e.seed%4], x=45+r()*20;
+  return `<svg viewBox="0 0 160 120" role="img" aria-label="Ilustrasi foto pembuang"><rect width="160" height="120" fill="#C9D6CF"/><rect y="88" width="160" height="32" fill="#9AA89F"/><circle cx="${x}" cy="40" r="15" fill="#B9825C"/><path d="M${x-26} 120q0-60 26-60t26 60z" fill="${shirt}"/><path d="M${x+14} 76l38 6" stroke="#B9825C" stroke-width="8" stroke-linecap="round"/><rect x="100" y="70" width="44" height="50" rx="4" fill="#1F6B3A"/><path d="M98 70l4-26 44 6-2 6z" fill="#2A8049"/></svg>`;
+}
+function photoWaste(e){
+  const r=rnd(e.seed+5), cols=['#6E8B3D','#D9822B','#8B5A2B','#C9B458','#4F7A3A','#A23E2A'];
+  let s='';
+  for(let i=0;i<46;i++){const x=14+r()*132,y=14+r()*92;s+=`<ellipse cx="${x}" cy="${y}" rx="${4+r()*11}" ry="${2+r()*6}" fill="${cols[i%6]}" transform="rotate(${r()*180} ${x} ${y})"/>`;}
+  if(e.k==='plastik') s+='<path d="M62 46l30-8 14 20-12 18-28-4z" fill="#E8F4FF" opacity=".92"/><rect x="52" y="30" width="64" height="56" fill="none" stroke="#DB2777" stroke-width="2.5"/>';
+  if(e.k==='jelantah') s+='<path d="M50 66q8-24 34-16t30 6q8 22-22 24t-42-14z" fill="#E3A008" opacity=".85"/><rect x="44" y="40" width="78" height="46" fill="none" stroke="#DB2777" stroke-width="2.5"/>';
+  return `<svg viewBox="0 0 160 120" role="img" aria-label="Ilustrasi foto permukaan sampah"><rect width="160" height="120" fill="#1F6B3A"/><rect x="8" y="8" width="144" height="104" rx="10" fill="#4A3826"/>${s}</svg>`;
+}
+
+/* =========================================================
+   RENDERER 3D (WebGL murni, tanpa pustaka)
+   ========================================================= */
+const cv=$('gl');
+const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true});
+
+const M={
+  id:()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),
+  mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;},
+  chain(...m){return m.reduce((a,b)=>M.mul(a,b));},
+  t(x,y,z){const m=M.id();m[12]=x;m[13]=y;m[14]=z;return m;},
+  s(x,y,z){const m=M.id();m[0]=x;m[5]=y;m[10]=z;return m;},
+  rx(a){const m=M.id(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m;},
+  ry(a){const m=M.id(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;},
+  rz(a){const m=M.id(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m;},
+  persp(f,a,n,fa){const t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m;},
+  look(e,c){const z=norm(sub(e,c)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]);},
+  point(m,p){const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return [(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w,(m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14])/w,w];},
+  /* silinder satuan (sumbu y, panjang 1) direntangkan dari titik a ke b */
+  span(a,b,r){const d=sub(b,a),l=Math.hypot(...d)||1e-4,y=norm(d),x=norm(cross(Math.abs(y[1])>.99?[1,0,0]:[0,1,0],y)),z=cross(x,y);
+    return new Float32Array([x[0]*r,x[1]*r,x[2]*r,0,d[0],d[1],d[2],0,z[0]*r,z[1]*r,z[2]*r,0,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,1]);}
+};
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function norm(a){const l=Math.hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l];}
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- Pembentuk geometri: {p:[],n:[],u:[]} ---------- */
+const G=()=>({p:[],n:[],u:[]});
+function tri(g,a,b,c,na,nb,nc,ua,ub,uc){g.p.push(...a,...b,...c);g.n.push(...na,...nb,...nc);g.u.push(...(ua||[0,0]),...(ub||[0,0]),...(uc||[0,0]));}
+function quad(g,a,b,c,d,n,uv){const u=uv||[[0,0],[1,0],[1,1],[0,1]];tri(g,a,b,c,n,n,n,u[0],u[1],u[2]);tri(g,a,c,d,n,n,n,u[0],u[2],u[3]);}
+function ring(hw,hd,r){ // persegi bersudut bulat: titik + normal
+  const pts=[],corners=[[1,1,0],[-1,1,90],[-1,-1,180],[1,-1,270]];
+  r=Math.max(.001,Math.min(r,hw,hd));
+  for(const [sx,sz,a0] of corners)for(let i=0;i<=6;i++){const a=(a0+i*15)*Math.PI/180;pts.push([sx*(hw-r)+Math.cos(a)*r,sz*(hd-r)+Math.sin(a)*r,Math.cos(a),Math.sin(a)]);}
+  return pts;
+}
+/* rings: [{y,hw,hd,r}] dari bawah ke atas */
+function loft(rings,opt={}){
+  const g=G(),R=rings.map(k=>ring(k.hw,k.hd,k.r));
+  for(let i=0;i<rings.length-1;i++){
+    const A=R[i],B=R[i+1],ya=rings[i].y,yb=rings[i+1].y,dy=yb-ya,dr=rings[i+1].hw-rings[i].hw,len=Math.hypot(dy,dr)||1;
+    for(let j=0;j<A.length;j++){
+      const k=(j+1)%A.length;
+      const front=(A[j][3]+A[k][3])/2>.55;
+      if(opt.only==='front'&&!front)continue;
+      if(opt.only==='rest'&&front)continue;
+      const nv=p=>[p[2]*dy/len,-dr/len,p[3]*dy/len];
+      const a=[A[j][0],ya,A[j][1]],b=[A[k][0],ya,A[k][1]],c=[B[k][0],yb,B[k][1]],d=[B[j][0],yb,B[j][1]];
+      tri(g,a,b,c,nv(A[j]),nv(A[k]),nv(B[k]));tri(g,a,c,d,nv(A[j]),nv(B[k]),nv(B[j]));
+    }
+  }
+  const cap=(i,ny)=>{const P=R[i],y=rings[i].y,n=[0,ny,0];for(let j=0;j<P.length;j++){const k=(j+1)%P.length;tri(g,[0,y,0],[P[j][0],y,P[j][1]],[P[k][0],y,P[k][1]],n,n,n);}};
+  if(opt.bottom)cap(0,-1); if(opt.top)cap(rings.length-1,1);
+  return g;
+}
+function xf(g,m){ // terapkan matriks rigid ke geometri
+  const o=G();o.u=g.u.slice();
+  for(let i=0;i<g.p.length;i+=3){const p=M.point(m,[g.p[i],g.p[i+1],g.p[i+2]]);o.p.push(p[0],p[1],p[2]);
+    const x=g.n[i],y=g.n[i+1],z=g.n[i+2];o.n.push(...norm([m[0]*x+m[4]*y+m[8]*z,m[1]*x+m[5]*y+m[9]*z,m[2]*x+m[6]*y+m[10]*z]));}
+  return o;
+}
+function merge(...gs){const o=G();for(const g of gs){o.p.push(...g.p);o.n.push(...g.n);o.u.push(...g.u);}return o;}
+function rbox(w,h,d,r=.12,pos=[0,0,0]){
+  const b=Math.min(r,h/3);
+  return xf(loft([{y:-h/2,hw:w/2-b,hd:d/2-b,r},{y:-h/2+b,hw:w/2,hd:d/2,r},{y:h/2-b,hw:w/2,hd:d/2,r},{y:h/2,hw:w/2-b,hd:d/2-b,r}],{top:1,bottom:1}),M.t(...pos));
+}
+function cyl(r,h,seg=24,pos=[0,0,0],rot){
+  const g=G();
+  for(let i=0;i<seg;i++){
+    const a=i/seg*6.2832,b=(i+1)/seg*6.2832,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+    const p=[r*ca,-h/2,r*sa],q=[r*cb,-h/2,r*sb],s=[r*cb,h/2,r*sb],t=[r*ca,h/2,r*sa];
+    tri(g,p,q,s,[ca,0,sa],[cb,0,sb],[cb,0,sb]);tri(g,p,s,t,[ca,0,sa],[cb,0,sb],[ca,0,sa]);
+    tri(g,[0,h/2,0],t,s,[0,1,0],[0,1,0],[0,1,0]);tri(g,[0,-h/2,0],p,q,[0,-1,0],[0,-1,0],[0,-1,0]);
+  }
+  return xf(g,rot?M.mul(M.t(...pos),rot):M.t(...pos));
+}
+function torus(R,r,seg=36,side=8,pos=[0,0,0],rot){
+  const g=G(),pt=(i,j)=>{const a=i/seg*6.2832,b=j/side*6.2832,n=[Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)];return [[Math.cos(a)*R+n[0]*r,n[1]*r,Math.sin(a)*R+n[2]*r],n];};
+  for(let i=0;i<seg;i++)for(let j=0;j<side;j++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1);tri(g,a[0],b[0],c[0],a[1],b[1],c[1]);tri(g,a[0],c[0],d[0],a[1],c[1],d[1]);}
+  return xf(g,rot?M.mul(M.t(...pos),rot):M.t(...pos));
+}
+const sphere=(()=>{const g=G(),pt=(i,j)=>{const a=i/10*6.2832,b=j/7*3.1416;return [Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)];};
+  for(let i=0;i<10;i++)for(let j=0;j<7;j++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1);tri(g,a,b,c,a,b,c);tri(g,a,c,d,a,c,d);}return g;})();
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+
+/* ---------- Shader ---------- */
+let prog,blurProg,L={},B={},fbA,fbB,fbPick,quadBuf;
+function shader(vs,fs){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));gl.attachShader(p,o);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;}
+function initGL(){
+  prog=shader(`attribute vec3 p,n;attribute vec2 u;uniform mat4 uVP,uM;varying vec3 vN,vW,vL;varying vec2 vU;
+    void main(){vec4 w=uM*vec4(p,1.0);vW=w.xyz;vL=p;vU=u;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*n;gl_Position=uVP*w;}`,
+   `precision mediump float;varying vec3 vN,vW,vL;varying vec2 vU;uniform vec3 uCol,uEye;uniform float uA,uEm,uHole,uUseTex;uniform sampler2D uTex;
+    void main(){
+      if(uHole>0.5){vec2 c=fract(vL.xz*3.6)-0.5;if(dot(c,c)<0.085)discard;}
+      vec3 col=uCol;float a=uA;
+      if(uUseTex>0.5){vec4 t=texture2D(uTex,vU);col=t.rgb;a*=t.a;if(a<0.01)discard;}
+      vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.0)N=-N;
+      vec3 S=normalize(vec3(0.45,0.85,0.6));
+      float d=max(dot(N,S),0.0),h=0.5+0.5*N.y,f=max(dot(N,normalize(vec3(-0.7,0.2,0.3))),0.0);
+      vec3 lit=col*(0.42+0.22*h+0.48*d+0.14*f)+vec3(0.12)*pow(max(dot(N,normalize(S+V)),0.0),28.0);
+      col=mix(lit,col,uEm);gl_FragColor=vec4(col*a,a);
+    }`);
+  for(const n of ['uVP','uM','uCol','uEye','uA','uEm','uHole','uUseTex','uTex'])L[n]=gl.getUniformLocation(prog,n);
+  for(const n of ['p','n','u'])L[n]=gl.getAttribLocation(prog,n);
+  blurProg=shader(`attribute vec2 q;varying vec2 v;void main(){v=q*0.5+0.5;gl_Position=vec4(q,0.0,1.0);}`,
+   `precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float o;
+    void main(){vec4 s=texture2D(t,v)*0.2270;
+      s+=(texture2D(t,v+d*1.385)+texture2D(t,v-d*1.385))*0.3162;
+      s+=(texture2D(t,v+d*3.231)+texture2D(t,v-d*3.231))*0.0703;
+      gl_FragColor=s*o;}`);
+  B={q:gl.getAttribLocation(blurProg,'q'),t:gl.getUniformLocation(blurProg,'t'),d:gl.getUniformLocation(blurProg,'d'),o:gl.getUniformLocation(blurProg,'o')};
+  quadBuf=buf([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]);
+}
+function buf(a){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return b;}
+function makeFB(w,h){
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {f,t,d,w,h};
+}
+function freeFB(o){if(o){gl.deleteFramebuffer(o.f);gl.deleteTexture(o.t);gl.deleteRenderbuffer(o.d);}}
+function texture(w,h,draw){
+  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  return t;
+}
+
+/* =========================================================
+   MODEL MALASA BIN 120L
+   ========================================================= */
+const meshes=[];
+function add3(part,g,color,o={}){
+  const bb=[[1e9,1e9,1e9],[-1e9,-1e9,-1e9]];
+  for(let i=0;i<g.p.length;i++){const k=i%3;bb[0][k]=Math.min(bb[0][k],g.p[i]);bb[1][k]=Math.max(bb[1][k],g.p[i]);}
+  const m={part,n:g.p.length/3,p:buf(g.p),nb:buf(g.n),u:buf(g.u),c:hex(color),bb,a:1,em:0,...o};
+  meshes.push(m);return m;
+}
+/* dimensi dasar */
+const Y0=.95,Y1=9.4,MESH_Y=3.85;
+const HW=y=>lerp(2.02,2.45,(y-Y0)/(Y1-Y0)), HD=y=>lerp(2.22,2.75,(y-Y0)/(Y1-Y0));
+const HINGE=[0,9.45,-2.85];
+/* gerakan: v = nilai sekarang, t = target */
+const DEF={lid:0,piston:0,tap:0,mesh:0,filter:0,camOuter:0,camInner:0,sensor:0,switch:0,wheels:0,elec:0,antenna:0,explode:0};
+const A={};for(const k in DEF)A[k]={v:DEF[k],t:DEF[k]};
+const ex=(x,y,z)=>M.t(x*A.explode.v,y*A.explode.v,z*A.explode.v);
+const lidM=()=>M.chain(ex(0,2.2,0),M.t(...HINGE),M.rx(-A.lid.v*1.85),M.t(-HINGE[0],-HINGE[1],-HINGE[2]));
+const heapH=()=>Math.max(.06,bin().vol/100*3.9*(1-.22*A.piston.v));
+const tankH=()=>Math.max(.001,bin().tank/100*2.35);
+const discY=()=>lerp(8.75,Math.min(8.75,MESH_Y+.2+heapH()+.25),A.piston.v);
+const handleY=()=>lerp(10.85,10.4,A.piston.v);
+
+function buildModel(){
+  const at=(p,f)=>({m:()=>M.mul(ex(...p),f?f():M.id())});
+  /* bodi: dinding luar + dalam, depan dipisah agar bisa dibuat tembus */
+  const wall=(off,only,y0=Y0,y1=Y1)=>loft([{y:y0,hw:HW(y0)-off-.14,hd:HD(y0)-off-.14,r:.4},{y:y0+.25,hw:HW(y0)-off,hd:HD(y0)-off,r:.5},{y:y1,hw:HW(y1)-off,hd:HD(y1)-off,r:.5}],{only});
+  add3('body',wall(0,'rest'),'#1F6B3A');
+  add3('body',wall(.13,'rest',Y0+.12),'#3C8657');
+  add3('body',loft([{y:Y0,hw:HW(Y0)-.14,hd:HD(Y0)-.14,r:.4},{y:Y0+.13,hw:HW(Y0)-.12,hd:HD(Y0)-.12,r:.4}],{bottom:1,top:1}),'#185530');
+  add3('body',wall(0,'front'),'#1F6B3A',{front:1});
+  add3('body',wall(.13,'front',Y0+.12),'#3C8657',{front:1,inner:1});
+  const rim=o=>loft([{y:9.12,hw:HW(9.12)+.16,hd:HD(9.12)+.16,r:.55},{y:9.42,hw:HW(9.4)+.16,hd:HD(9.4)+.16,r:.55}],{only:o});
+  const lip=o=>{const g=G(),a=ring(HW(9.4)+.16,HD(9.4)+.16,.55),b=ring(HW(9.4)-.13,HD(9.4)-.13,.5);for(let j=0;j<a.length;j++){const k=(j+1)%a.length,front=(a[j][3]+a[k][3])/2>.55;if(front!==(o==='front'))continue;quad(g,[a[j][0],9.42,a[j][1]],[a[k][0],9.42,a[k][1]],[b[k][0],9.42,b[k][1]],[b[j][0],9.42,b[j][1]],[0,1,0]);}return g;};
+  add3('body',merge(rim('rest'),lip('rest')),'#27804A');
+  add3('body',merge(rim('front'),lip('front')),'#27804A',{front:1});
+  for(const s of [-1,1])add3('body',rbox(.16,5.6,.34,.06,[s*2.2,6.2,1.5]),'#27804A');
+
+  /* label cetak di dinding depan */
+  const decal=(y,w,h,tw,th,draw)=>{const g=G(),z=v=>HD(v)+.03,a=y-h/2,b=y+h/2;
+    quad(g,[-w/2,a,z(a)],[w/2,a,z(a)],[w/2,b,z(b)],[-w/2,b,z(b)],[0,-.05,1]);add3('body',g,'#FFFFFF',{tex:texture(tw,th,draw),front:1});};
+  decal(6.35,3.5,1.25,512,184,c=>{c.textAlign='center';c.fillStyle='#fff';c.font='800 96px "Plus Jakarta Sans",sans-serif';c.fillText('Malasa.App',256,108);c.font='600 30px sans-serif';c.fillText('Enov KSKM UNEJ 2027',256,160);});
+  decal(4.55,2.9,.95,384,128,c=>{c.fillStyle='#fff';c.fillRect(0,0,384,128);c.textAlign='center';c.fillStyle='#052E16';c.font='800 50px sans-serif';c.fillText('ORGANIK SAJA',192,64);c.fillStyle='#DB2777';c.font='700 24px sans-serif';c.fillText('Tanpa plastik & jelantah',192,104);});
+
+  /* roda */
+  const wx=M.rz(Math.PI/2);
+  add3('wheels',cyl(.11,5.1,10,[0,1.05,-2.45],wx),'#8C9992',at([0,-.7,-.6]));
+  for(const s of [-1,1]){
+    const spin=(c)=>()=>M.chain(ex(s*.9,-.5,0),M.t(...c),M.rx(A.wheels.v),M.t(-c[0],-c[1],-c[2]));
+    const c=[s*2.48,1.05,-2.45];
+    add3('wheels',torus(.8,.25,32,10,c,wx),'#222A26',{m:spin(c)});
+    add3('wheels',merge(cyl(.62,.28,24,c,wx),rbox(.34,.95,.16,.05,c),rbox(.34,.16,.95,.05,c)),'#AAB6AF',{m:spin(c)});
+    const f=[s*1.55,.45,1.75];
+    add3('wheels',torus(.3,.15,22,8,f,wx),'#222A26',{m:spin(f)});
+    add3('wheels',merge(cyl(.2,.2,16,f,wx),rbox(.12,.6,.18,.04,[s*1.55,.72,1.75])),'#8C9992',at([s*.9,-.5,0]));
+  }
+
+  /* tutup */
+  const lm={m:lidM};
+  add3('lid',merge(rbox(5.15,.42,5.75,.18,[0,9.66,0]),rbox(4.3,.26,4.6,.13,[0,9.95,.1])),'#27804A',lm);
+  add3('lid',merge(cyl(.17,3.6,12,[0,9.55,-2.88],wx),rbox(2.2,.16,.34,.07,[0,9.68,2.98])),'#17462A',lm);
+  /* filter karbon */
+  const fm=(dy)=>({m:()=>M.mul(lidM(),M.t(0,A.filter.v*dy+A.explode.v*.8,-A.explode.v*.4))});
+  add3('filter',rbox(1.9,.34,1.05,.1,[0,10.22,-1.65]),'#20302A',fm(0));
+  add3('filter',rbox(1.55,.16,.75,.05,[0,10.34,-1.65]),'#59625E',fm(.9));
+  const slats=[];for(let i=-3;i<=3;i++)slats.push(rbox(.07,.07,.82,.02,[i*.23,10.47,-1.65]));
+  add3('filter',merge(...slats,rbox(1.72,.07,.09,.02,[0,10.47,-2.1]),rbox(1.72,.07,.09,.02,[0,10.47,-1.2])),'#111A15',fm(1.6));
+
+  /* piston: batang teleskopik, pegangan, pelat */
+  const pm=f=>({m:()=>M.mul(lidM(),f())});
+  add3('piston',cyl(1,1,16),'#C4CEC9',pm(()=>M.span([0,discY(),.35],[0,handleY(),.35],.13)));
+  add3('piston',merge(rbox(1.7,.24,.34,.11),cyl(.26,.3,18,[0,-.04,0])),'#20302A',pm(()=>M.t(0,handleY(),.35)));
+  add3('piston',merge(cyl(1.62,.16,36),cyl(.42,.24,20,[0,.16,0])),'#AEB9B3',pm(()=>M.t(0,discY(),.2)));
+
+  /* LED */
+  const lz=HD(7.95)+.1, em=at([0,.2,1.6]);
+  add3('led',rbox(1.6,.58,.2,.08,[0,7.95,lz]),'#15211B',em);
+  ['#22C55E','#FACC15','#EF4444'].forEach((c,i)=>add3('led',cyl(.14,.1,18,[(i-1)*.44,7.95,lz+.11],M.rx(Math.PI/2)),c,{...em,led:i}));
+
+  /* kamera */
+  const cam=(part,x,y,z,exv,tilt)=>{const m=()=>M.chain(ex(...exv),M.t(x,y,z),tilt());
+    add3(part,rbox(.82,.64,.3,.12,[0,0,0]),'#18241E',{m});
+    add3(part,cyl(.21,.2,20,[0,0,.21],M.rx(Math.PI/2)),'#414D47',{m});
+    add3(part,cyl(.12,.1,18,[0,0,.33],M.rx(Math.PI/2)),'#0B3B5E',{m,em:.3});
+    add3(part,cyl(.055,.06,10,[.26,.18,.17],M.rx(Math.PI/2)),'#EC4899',{m,em:1});};
+  cam('camOuter',0,8.72,HD(8.72)+.14,[0,.7,2],()=>M.ry(A.camOuter.v*.6));
+  cam('camInner',-.95,8.62,-HD(8.62)+.34,[-1.2,1,1.2],()=>M.mul(M.ry(A.camInner.v*.5),M.rx(.55)));
+
+  /* HC-SR04 */
+  const sm={m:()=>M.chain(ex(1.2,1,1.2),M.t(.95,8.62,-HD(8.62)+.36),M.rx(.9+A.sensor.v*.45))};
+  add3('sensor',rbox(1.15,.56,.14,.05),'#1D5C8F',sm);
+  add3('sensor',merge(cyl(.21,.3,20,[-.3,0,.2],M.rx(Math.PI/2)),cyl(.21,.3,20,[.3,0,.2],M.rx(Math.PI/2))),'#C9D2CD',sm);
+  add3('sensor',merge(cyl(.13,.04,14,[-.3,0,.37],M.rx(Math.PI/2)),cyl(.13,.04,14,[.3,0,.37],M.rx(Math.PI/2))),'#26312C',sm);
+
+  /* saklar pemicu */
+  add3('switch',rbox(.5,.34,.34,.06,[1.35,9.05,HD(9.05)-.34]),'#20302A',at([.8,.9,1.4]));
+  add3('switch',cyl(.11,.3,12),'#EC4899',{m:()=>M.mul(ex(.8,.9,1.4),M.t(1.35,9.34-A.switch.v*.13,HD(9.05)-.34))});
+
+  /* Malasa Spray: botol eco-enzyme, pelatuk, nosel, selang, kawat sling */
+  const bz=-HD(8)-.5, sp=at([0,.6,-2.2]);
+  add3('spray',merge(cyl(.46,1.45,24,[.75,7.75,bz]),cyl(.2,.25,16,[.75,8.58,bz])),'#FBCFE8',sp);
+  add3('spray',merge(cyl(.48,.5,24,[.75,7.65,bz]),rbox(.5,.28,.46,.08,[.75,8.82,bz])),'#DB2777',sp);
+  add3('spray',merge(rbox(1.15,.14,.34,.04,[.75,6.96,bz+.14]),rbox(1.15,.14,.34,.04,[.75,8.05,bz+.14])),'#20302A',sp);
+  const nozzle=[0,9.06,-HD(9)+.42];
+  add3('spray',cyl(.13,.34,14,nozzle,M.rx(2.1)),'#DB2777',sp);
+  const hose=(a,b,r,c,o)=>add3('spray',cyl(1,1,8),c,{m:()=>M.mul(ex(0,.6,-2.2),M.span(typeof a==='function'?a():a,typeof b==='function'?b():b,r)),...o});
+  hose([.75,8.9,bz],[.2,9.22,bz],.07,'#EC4899');
+  hose([.2,9.22,bz],nozzle,.07,'#EC4899');
+  const trig=()=>[1.12,8.82-A.lid.v*.18,bz];
+  const horn=()=>{const a=-A.lid.v*1.85,dy=-.55,dz=-.3;return [1.5,HINGE[1]+dy*Math.cos(a)-dz*Math.sin(a),HINGE[2]+dy*Math.sin(a)+dz*Math.cos(a)];};
+  hose(horn,trig,.035,'#3F4A45');
+  hose([1.5,HINGE[1],HINGE[2]],horn,.08,'#20302A');
+
+  /* saringan */
+  const mm={m:()=>M.mul(ex(0,.7,0),M.t(0,MESH_Y,A.mesh.v*3.6))};
+  add3('mesh',loft([{y:0,hw:HW(MESH_Y)-.17,hd:HD(MESH_Y)-.17,r:.4}],{top:1}),'#C8D2CD',{...mm,hole:1});
+  const fr=G(),a=ring(HW(MESH_Y)-.15,HD(MESH_Y)-.15,.42),b=ring(HW(MESH_Y)-.34,HD(MESH_Y)-.34,.34);
+  for(let j=0;j<a.length;j++){const k=(j+1)%a.length;quad(fr,[a[j][0],.04,a[j][1]],[a[k][0],.04,a[k][1]],[b[k][0],.04,b[k][1]],[b[j][0],.04,b[j][1]],[0,1,0]);}
+  add3('mesh',merge(fr,rbox(1.2,.14,.18,.06,[0,.06,HD(MESH_Y)-.26])),'#8D9B94',mm);
+
+  /* kompartemen atas: tumpukan sampah */
+  let s=7; const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  add3('chamber',loft([{y:0,hw:1.82,hd:2.08,r:.6},{y:.82,hw:1.9,hd:2.16,r:.7},{y:1,hw:1.55,hd:1.8,r:1}],{top:1}),'#5B432A',{m:()=>M.chain(ex(0,.9,0),M.t(0,MESH_Y+.08,0),M.s(1,heapH(),1))});
+  ['#7A9A3E','#E08A2E','#C9B458','#A8452E','#8A6236'].forEach((col,ci)=>{
+    const bits=[];
+    for(let i=0;i<17;i++){const x=(R()-.5)*3.2,z=(R()-.5)*3.6,dy=(R()-.4)*.14;
+      bits.push(rbox(.22+R()*.45,.09+R()*.14,.18+R()*.34,.07,[0,0,0]));
+      bits[i]=xf(bits[i],M.mul(M.t(x,dy,z),M.ry(R()*3.14)));}
+    add3('chamber',merge(...bits),col,{m:()=>M.chain(ex(0,.9,0),M.t(0,MESH_Y+.12+heapH()+ci*.012,0))});
+  });
+
+  ['#7A9A3E','#E08A2E','#C9B458','#A8452E'].forEach((col,ci)=>{
+    const side=[];
+    for(let i=0;i<14;i++){const x=(R()-.5)*3,y=.06+R()*.78;side.push(rbox(.2+R()*.36,.03+R()*.03,.1,.03,[x,y,2.16+ci*.004]));}
+    add3('chamber',merge(...side),col,{m:()=>M.chain(ex(0,.9,0),M.t(0,MESH_Y+.08,0),M.s(1,heapH(),1))});
+  });
+
+  /* tangki lindi */
+  add3('tank',loft([{y:0,hw:1.82,hd:2.02,r:.4},{y:1,hw:1.95,hd:2.16,r:.45}],{top:1}),'#A8701C',{m:()=>M.chain(ex(0,-.5,0),M.t(0,Y0+.18,0),M.s(1,tankH(),1)),a:.82});
+  const ribs=[];for(let i=1;i<=4;i++)ribs.push(rbox(.5,.06,.05,.01,[-1.2,Y0+.18+i*.55,-HD(1.6+i*.5)+.2]));
+  add3('tank',merge(...ribs,rbox(.06,2.3,.05,.01,[-1.45,2.4,-HD(2.4)+.2])),'#E8F5EC',at([0,-.5,0]));
+
+  /* keran */
+  const tz=HD(1.75), tm=at([0,-.3,1.7]);
+  add3('tap',merge(cyl(.34,.12,22,[0,1.75,tz+.05],M.rx(Math.PI/2)),cyl(.17,.75,18,[0,1.75,tz+.35],M.rx(Math.PI/2)),cyl(.14,.46,16,[0,1.55,tz+.68])),'#C4CEC9',tm);
+  add3('tap',merge(cyl(.09,.24,10,[0,.12,0]),rbox(.92,.13,.19,.06,[.22,.25,0])),'#DC2626',{m:()=>M.chain(ex(0,-.3,1.7),M.t(0,1.8,tz+.55),M.ry(-A.tap.v*1.5708))});
+
+  /* kotak elektronik */
+  const x=HW(6)+.34, em2=at([2.1,0,0]);
+  add3('elec',rbox(.2,2.35,1.95,.08,[x-.2,6,-.35]),'#3B4741',em2);
+  add3('elec',rbox(.08,.8,1.05,.03,[x-.04,6.55,-.35]),'#166534',em2);
+  add3('elec',merge(rbox(.14,.3,.45,.03,[x+.02,6.65,-.55]),rbox(.14,.22,.22,.03,[x+.02,6.45,0])),'#B8C2BD',em2);
+  add3('elec',merge(...[-.72,-.35,.02].map(z=>cyl(.165,.9,16,[x+.02,5.42,z]))),'#2563A8',em2);
+  add3('elec',rbox(.5,2.4,2,.14,[x+.02,6,-.35]),'#D9F5E5',{m:()=>M.mul(ex(2.1,0,0),M.t(A.elec.v*1.5,0,0)),a:.34,cover:1});
+  add3('elec',rbox(.12,.12,.12,.03,[x+.29,6.95,.4]),'#EC4899',{m:()=>M.mul(ex(2.1,0,0),M.t(A.elec.v*1.5,0,0)),em:1});
+
+  /* antena */
+  const ax=HW(8.2)+.22;
+  add3('antenna',merge(rbox(.34,.5,.5,.08,[ax,8.15,-1.55]),cyl(.12,.3,12,[ax+.25,8.15,-1.55],wx)),'#20302A',at([2,.8,-.5]));
+  add3('antenna',merge(cyl(.1,1.9,12,[0,.95,0]),cyl(.135,.5,12,[0,.2,0])),'#111A15',{m:()=>M.chain(ex(2,.8,-.5),M.t(ax+.42,8.15,-1.55),M.rz(-A.antenna.v*1.35))});
+}
+
+/* bayangan lantai, cincin radio, kerucut sensor */
+let shadowMesh,ringMesh,coneMesh,ballMesh;
+function buildHelpers(){
+  const g=G();quad(g,[-5,0,4.5],[5,0,4.5],[5,0,-5],[-5,0,-5],[0,1,0]);
+  const tex=texture(256,256,c=>{const r=c.createRadialGradient(128,128,30,128,128,126);r.addColorStop(0,'rgba(5,46,22,.22)');r.addColorStop(1,'rgba(5,46,22,0)');c.fillStyle=r;c.fillRect(0,0,256,256);});
+  shadowMesh=add3(null,g,'#000000',{tex,em:1,helper:1});
+  ringMesh=add3(null,torus(1,.02,48,6),'#DB2777',{em:1,helper:1});
+  const c=G();for(let i=0;i<28;i++){const a=i/28*6.2832,b=(i+1)/28*6.2832;tri(c,[0,.5,0],[Math.cos(a),-.5,Math.sin(a)],[Math.cos(b),-.5,Math.sin(b)],[Math.cos(a),.3,Math.sin(a)],[Math.cos(a),.3,Math.sin(a)],[Math.cos(b),.3,Math.sin(b)]);}
+  coneMesh=add3(null,c,'#22C55E',{em:1,helper:1});
+  ballMesh=add3(null,sphere,'#FFFFFF',{helper:1});
+}
+
+/* =========================================================
+   KAMERA & INPUT
+   ========================================================= */
+const HOME={yaw:.62,pitch:.2,target:[0,5.8,0],zoom:1};
+const cam={yaw:HOME.yaw,pitch:HOME.pitch,target:[...HOME.target],zoom:1,dist:30};
+const goal={yaw:HOME.yaw,pitch:HOME.pitch,target:[...HOME.target],zoom:1,dist:null};
+let W=1,H=1,dpr=1,shift=[0,0],VP=M.id(),eye=[0,0,0],blurAmt=0,lastFocus=null;
+
+function occlusion(){ // area kanvas yang tertutup panel / dock
+  const st=$('stage').getBoundingClientRect();let l=0,b=0;
+  if(UI.panel){
+    const p=$('panel');
+    if(innerWidth>820)l=p.offsetWidth; else b=Math.max(0,st.bottom-(innerHeight-p.offsetHeight));
+    document.documentElement.style.setProperty('--lift',(b+8)+'px');
+  }
+  if(UI.focus)b+=Math.min($('dock').offsetHeight+10,(st.height-b)*.45);
+  return {l,b:Math.min(b,st.height*.72),w:st.width,h:st.height};
+}
+function fitDist(o){
+  const vw=Math.max(120,o.w-o.l), vh=Math.max(120,o.h-o.b), t=Math.tan(16*Math.PI/180);
+  return Math.max(13.6/(2*t*vh/o.h), 8.4/(2*t*vw/o.h))*(innerWidth<=820?1.1:1);
+}
+function updateCamera(k){
+  const o=occlusion();
+  const base=UI.focus?goal.dist*Math.max(1,(o.h/Math.max(120,o.h-o.b))*.95,(o.h/Math.max(120,o.w-o.l))*.8):fitDist(o)*(1+A.explode.v*.32+A.lid.v*.2);
+  for(const key of ['yaw','pitch','zoom'])cam[key]=lerp(cam[key],goal[key],k);
+  cam.target=cam.target.map((v,i)=>lerp(v,goal.target[i]+(!UI.focus?[0,A.lid.v*1.3,0][i]:UI.focus==='lid'?[0,A.lid.v*2,-A.lid.v*3][i]:0),k));
+  cam.dist=lerp(cam.dist,base*cam.zoom,k);
+  shift[0]=lerp(shift[0],o.l/o.w,k);shift[1]=lerp(shift[1],o.b/o.h,k);
+  const cp=Math.cos(cam.pitch);
+  eye=add(cam.target,[Math.sin(cam.yaw)*cp*cam.dist,Math.sin(cam.pitch)*cam.dist,Math.cos(cam.yaw)*cp*cam.dist]);
+  const P=M.persp(32*Math.PI/180,W/H,.5,200);P[8]=-shift[0];P[9]=-shift[1];
+  VP=M.mul(P,M.look(eye,cam.target));
+}
+const pointers=new Map();let moved=0,pinch=null;
+function pan(dx,dy){const s=cam.dist*.0011,r=[Math.cos(goal.yaw),0,-Math.sin(goal.yaw)];
+  goal.target=[goal.target[0]-r[0]*dx*s,Math.max(0,Math.min(13,goal.target[1]+dy*s)),goal.target[2]-r[2]*dx*s];}
+function zoomBy(f){goal.zoom=Math.max(.45,Math.min(2.2,goal.zoom*f));}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1)moved=0;pinch=null;});
+cv.addEventListener('pointermove',e=>{
+  const p=pointers.get(e.pointerId);
+  if(!p){if(e.pointerType==='mouse'){const id=pick(e);cv.style.cursor=id?'pointer':'grab';cv.title=id?C[id].n:'';}return;}
+  const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(pointers.size===2){const [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    if(pinch){zoomBy(pinch.d/d);pan(m[0]-pinch.m[0],m[1]-pinch.m[1]);}pinch={d,m};moved+=20;}
+  else if(e.shiftKey||e.buttons===2)pan(dx,dy);
+  else{goal.yaw-=dx*.008;goal.pitch=Math.max(-.25,Math.min(1.35,goal.pitch+dy*.006));}
+});
+const up=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);pinch=null;
+  if(!pointers.size&&moved<7&&e.type==='pointerup'){const id=pick(e);if(id)focusPart(id);}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(e.deltaY*.0012));},{passive:false});
+
+/* =========================================================
+   GAMBAR: adegan, blur sekitar, komponen tajam, picking
+   ========================================================= */
+function attr(loc,b,n){if(loc<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0);}
+function drawMesh(m,model,color,alpha,em){
+  attr(L.p,m.p,3);attr(L.n,m.nb,3);attr(L.u,m.u,2);
+  gl.uniformMatrix4fv(L.uM,false,model);gl.uniform3fv(L.uCol,color);gl.uniform1f(L.uA,alpha);gl.uniform1f(L.uEm,em);
+  gl.uniform1f(L.uHole,m.hole?1:0);gl.uniform1f(L.uUseTex,m.tex?1:0);
+  if(m.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.uniform1i(L.uTex,0);}
+  gl.drawArrays(gl.TRIANGLES,0,m.n);
+}
+const modelOf=m=>m.m?m.m():M.id();
+function look(m){ // warna/alpha dinamis per mesh
+  let c=m.c,a=m.a,em=m.em;
+  if(m.front&&UI.mode==='int'){a=m.tex||m.inner?0:.09;}
+  if(UI.mode==='int'&&!UI.focus&&(m.part==='led'||m.part==='camOuter'))a*=.4;
+  if(m.led!==undefined){const on=['Hijau','Kuning','Merah'][m.led]===ledOf(bin().vol);em=on?1:0;if(!on)c=c.map(v=>v*.25);}
+  return [c,a,em];
+}
+function begin(){gl.useProgram(prog);for(let i=0;i<3;i++)gl.enableVertexAttribArray(i);gl.uniformMatrix4fv(L.uVP,false,VP);gl.uniform3fv(L.uEye,eye);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);}
+function drawSet(test){
+  const later=[];
+  gl.depthMask(true);
+  for(const m of meshes){if(m.helper||!test(m))continue;const [c,a,em]=look(m);if(a<=0)continue;
+    if(a<1||m.tex){later.push([m,c,a,em]);continue;}drawMesh(m,modelOf(m),c,a,em);}
+  gl.depthMask(false);for(const [m,c,a,em] of later)drawMesh(m,modelOf(m),c,a,em);gl.depthMask(true);
+}
+function drawEffects(){
+  gl.depthMask(false);
+  if(UI.focus==='sensor'||(!UI.focus&&pingT>0)){
+    const s=[.95,8.55,-2.25],end=[.4,MESH_Y+.2+heapH(),-.3];
+    drawMesh(coneMesh,M.span(end,s,.75),coneMesh.c,.14+.1*(pingT>0),1);
+    for(let i=0;i<3;i++){const f=((time*.7+i/3)%1);const p=s.map((v,k)=>lerp(v,end[k],f));
+      drawMesh(ringMesh,M.mul(M.t(...p),M.s(.75*f+.05,1,.75*f+.05)),coneMesh.c,.7,1);}
+  }
+  if(radioT>0&&(!UI.focus||UI.focus==='antenna'||UI.focus==='elec')){const c=M.point(M.chain(ex(2,.8,-.5),M.t(HW(8.2)+.64,8.15,-1.55),M.rz(-A.antenna.v*1.35)),[0,1.9,0]);
+    for(let i=0;i<3;i++){const f=((2.2-radioT)*.9+i/3)%1;drawMesh(ringMesh,M.mul(M.t(c[0],c[1],c[2]),M.s(.2+f*2.2,1+f*3,.2+f*2.2)),ringMesh.c,(1-f)*.9,1);}}
+  gl.depthMask(true);
+  for(const p of parts)drawMesh(ballMesh,M.mul(M.t(...p.p),M.s(p.r,p.r*(p.st||1),p.r)),p.c,Math.min(1,p.life*2),.35);
+}
+function quadPass(src,target,dx,dy,o){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.f:null);gl.viewport(0,0,target?target.w:W,target?target.h:H);
+  if(target){gl.clear(gl.COLOR_BUFFER_BIT);}
+  gl.useProgram(blurProg);gl.disable(gl.DEPTH_TEST);
+  gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);
+  attr(B.q,quadBuf,2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);
+  gl.uniform1i(B.t,0);gl.uniform2f(B.d,dx,dy);gl.uniform1f(B.o,o);gl.drawArrays(gl.TRIANGLES,0,6);
+}
+function render(){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(blurAmt<.01){
+    begin();gl.depthMask(false);drawMesh(shadowMesh,M.id(),shadowMesh.c,1,1);gl.depthMask(true);
+    drawSet(()=>true);drawEffects();return;
+  }
+  const fp=UI.focus||lastFocus;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbA.f);gl.viewport(0,0,fbA.w,fbA.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  begin();gl.depthMask(false);drawMesh(shadowMesh,M.id(),shadowMesh.c,1,1);gl.depthMask(true);
+  drawSet(m=>m.part!==fp);
+  const r=1.7*blurAmt;
+  quadPass(fbA,fbB,r/fbA.w,0,1);quadPass(fbB,fbA,0,r/fbA.h,1);quadPass(fbA,fbB,r/fbA.w,0,1);
+  quadPass(fbB,null,0,r/fbA.h,1-.45*blurAmt);
+  gl.clear(gl.DEPTH_BUFFER_BIT);begin();drawSet(m=>m.part===fp);drawEffects();
+}
+const IDS=Object.keys(C);
+function pick(e){
+  if(!gl||!fbPick)return null;
+  const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((1-(e.clientY-r.top)/r.height)*H);
+  if(x<0||y<0||x>=W||y>=H)return null;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbPick.f);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,1,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);begin();gl.disable(gl.BLEND);
+  const one=test=>{for(const m of meshes){if(m.helper||!test(m))continue;
+    if(m.front&&UI.mode==='int')continue;if(m.tex&&!m.front)continue;
+    const tex=m.tex;m.tex=null;drawMesh(m,modelOf(m),[(IDS.indexOf(m.part)+1)/255,0,0],1,1);m.tex=tex;}};
+  if(UI.focus){one(m=>m.part!==UI.focus);gl.clear(gl.DEPTH_BUFFER_BIT);one(m=>m.part===UI.focus);}else one(()=>true);
+  const px=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  return px[0]?IDS[px[0]-1]:null;
+}
+function bounds(id){
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(const m of meshes){if(m.part!==id)continue;const mm=modelOf(m);
+    for(let i=0;i<8;i++){const p=M.point(mm,[m.bb[i&1][0],m.bb[(i>>1)&1][1],m.bb[(i>>2)&1][2]]);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k]);}}}
+  return {c:lo.map((v,k)=>(v+hi[k])/2),r:Math.hypot(...sub(hi,lo))/2};
+}
+
+/* =========================================================
+   PARTIKEL & SIMULASI GERAK
+   ========================================================= */
+let parts=[],time=0,pingT=0,radioT=0,prevLid=0,lidWasOpen=false,sprayAcc=0;
+function emit(o){if(parts.length<260)parts.push(o);}
+function step(dt){
+  time+=dt;pingT=Math.max(0,pingT-dt);radioT=Math.max(0,radioT-dt);
+  const k=REDUCED?1:1-Math.exp(-dt*7);
+  const pPiston=A.piston.v;
+  for(const key in A){A[key].v=lerp(A[key].v,A[key].t,k);if(Math.abs(A[key].v-A[key].t)<.002)A[key].v=A[key].t;}
+  const lid=A.lid.v,b=bin();
+  /* semprotan mekanis: hanya saat tutup sedang bergerak membuka */
+  if(lid>prevLid+1e-4&&lid<.92){
+    sprayAcc+=REDUCED?6:(lid-prevLid)*120;
+    while(sprayAcc>=1){sprayAcc--;const o=M.point(ex(0,.6,-2.2),[0,9,-2.2]);
+      emit({p:[o[0],o[1],o[2]],v:[(Math.random()-.5)*2.4,-.4-Math.random()*1.8,1.4+Math.random()*2.4],g:1.4,life:.7+Math.random()*.5,r:.03+Math.random()*.028,c:[.93,.3,.6]});}
+  }
+  if(!lidWasOpen&&lid>.12){lidWasOpen=true;onLidOpen();}
+  if(lidWasOpen&&lid<.02){lidWasOpen=false;onLidClose();}
+  prevLid=lid;
+  /* piston memeras: tetesan lewat saringan ke tangki */
+  if(A.piston.v>pPiston+1e-4&&b.vol>3){
+    b.tank=Math.min(100,b.tank+(A.piston.v-pPiston)*b.vol*.07);
+    if(Math.random()<.8)for(let i=0;i<2;i++)emit({p:[(Math.random()-.5)*3,MESH_Y-.05,(Math.random()-.5)*3.4],v:[0,-.3,0],g:6,life:.6,r:.06,st:1.7,c:[.72,.46,.08],floor:Y0+.2+tankH()});
+    refreshSoon();
+  }
+  if(A.tap.v>.3&&b.tank>0){
+    b.tank=Math.max(0,b.tank-dt*5*A.tap.v);
+    const o=M.point(ex(0,-.3,1.7),[0,1.35,HD(1.75)+.68]);
+    for(let i=0;i<2;i++)emit({p:[o[0]+(Math.random()-.5)*.07,o[1]-Math.random()*.2,o[2]],v:[0,-1.4,0],g:8,life:.7,r:.075*A.tap.v,st:2.2,c:[.72,.46,.08],floor:.05});
+    refreshSoon();
+  }
+  for(const p of parts){p.life-=dt;p.v[1]-=p.g*dt;for(let i=0;i<3;i++)p.p[i]+=p.v[i]*dt;if(p.floor!==undefined&&p.p[1]<p.floor)p.life=0;}
+  parts=parts.filter(p=>p.life>0);
+}
+function onLidOpen(){
+  addLog(`${bin().id}: tutup dibuka. Spray mekanis bekerja, Foto 1 (pembuang) diambil`);
+}
+function onLidClose(){
+  const b=bin();b.vol=Math.min(100,b.vol+3);pingT=2;radioT=2.2;
+  const e={id:++S.seq,bin:b.id,t:nowSim(),vol:Math.round(b.vol),k:null,seed:S.seq*97+13};S.events.unshift(e);
+  addLog(`${b.id}: tutup ditutup. Foto 2 diambil, HC-SR04 ${num(DEPTH_CM*(1-b.vol/100))} cm (${Math.round(b.vol)}%)`);
+  if(!S.gateway)addLog('Gateway offline: paket LoRa tidak diterima, dicoba lagi pada heartbeat 5 menit',1);
+}
+function setA(k,t){A[k].t=t;}
+
+/* ---------- Alur pembuangan otomatis ---------- */
+let timers=[];
+function stopFlow(){timers.forEach(clearTimeout);timers=[];UI.flowStep=-1;}
+function playFlow(){
+  stopFlow();if(UI.focus)exitFocus();resetMotion();setView('int');
+  const at=(ms,i,fn)=>timers.push(setTimeout(()=>{UI.flowStep=i;fn();markStep();},ms));
+  at(200,0,()=>{setA('lid',1);toast('1. Tutup dibuka: spray aktif, Foto 1 diambil');});
+  at(2200,1,()=>{toast('2. Sampah organik dimasukkan');for(let i=0;i<34;i++)emit({p:[(Math.random()-.5)*2,10.5+Math.random()*2,(Math.random()-.5)*2],v:[0,-1,0],g:7,life:1.5,r:.1+Math.random()*.1,c:hex(['#7A9A3E','#E08A2E','#C9B458','#A8452E'][i%4]),floor:MESH_Y+.2+heapH()});});
+  at(4000,3,()=>{setA('lid',0);toast('4. Tutup ditutup: Foto 2 dan ukur volume');});
+  at(6000,2,()=>{setA('piston',1);toast('3. Piston ditekan: cairan lolos saringan ke tangki');});
+  at(8200,2,()=>setA('piston',0));
+  at(9400,4,()=>{radioT=2.2;addLog(`LoRa: {"bin":"${bin().id}","vol":${Math.round(bin().vol)},"evt":0,"bat":${bin().bat.toFixed(2)}}`);toast('5. Telemetri: LoRa → Gateway → Cloud. Foto lewat Wi-Fi');});
+  at(11800,5,()=>{setA('tap',1);toast('6. Panen lindi/POC, lalu pembudidaya mengambil sampah');});
+  at(14200,6,()=>{setA('tap',0);toast('Alur selesai. Catat pengambilan di tab Bin & Bayar.');});
+  at(16500,-1,()=>{});
+}
+function markStep(){document.querySelectorAll('#body ol.steps li').forEach((li,i)=>li.classList.toggle('live',i===UI.flowStep));}
+
+/* =========================================================
+   MODE, FOKUS, KONTROL KOMPONEN
+   ========================================================= */
+function setView(v){
+  UI.mode=v;
+  $('vExt').classList.toggle('on',v==='ext');$('vInt').classList.toggle('on',v==='int');
+  $('rExt').classList.toggle('on',v==='ext');$('rInt').classList.toggle('on',v==='int');
+  if(!UI.focus){goal.pitch=v==='int'?.36:HOME.pitch;goal.yaw=v==='int'?.34:HOME.yaw;}
+  if(v==='ext'){UI.explode=false;setA('explode',0);$('tEx').classList.remove('on');}
+}
+const VIEW={ /* yaw, pitch, faktor jarak */
+  body:[.7,.22,1], lid:[.8,.35,1.15], filter:[.6,.75,1.5], piston:[.45,.3,1.3], led:[.12,.08,2.2], camOuter:[.35,.12,3], camInner:[.3,.42,3.2],
+  sensor:[-.35,.45,3], switch:[.55,.55,3.4], spray:[2.55,.3,1.55], chamber:[.3,.62,1.2], mesh:[.3,.72,1.15], tank:[.3,.32,1.2], tap:[.6,.18,2.3],
+  elec:[1.45,.12,1.6], antenna:[1.2,.15,1.7], wheels:[2.1,.12,1.1]
+};
+function focusPart(id){
+  stopFlow();
+  if(!C[id].ext&&UI.mode==='ext')setView('int');
+  UI.focus=lastFocus=id;parts=[];
+  const b=bounds(id),v=VIEW[id];
+  let t=b.c;if(id==='lid')t=[0,10,-.3];if(id==='piston')t=[0,9.1,.2];if(id==='spray')t=[.6,8.6,-2.7];
+  goal.target=[...t];goal.yaw=cam.yaw+Math.atan2(Math.sin(v[0]-cam.yaw),Math.cos(v[0]-cam.yaw));goal.pitch=v[1];goal.zoom=1;
+  goal.dist=Math.max(5.5,b.r*v[2]/Math.sin(16*Math.PI/180)*(id==='lid'?.95:.82));
+  if(id==='sensor')pingT=2;
+  $('app').classList.add('focus');renderDock();openPanel('comp');
+}
+function exitFocus(){
+  if(!UI.focus)return;
+  UI.focus=null;$('app').classList.remove('focus');
+  goal.target=[...HOME.target];goal.zoom=1;goal.dist=null;goal.pitch=UI.mode==='int'?.36:HOME.pitch;goal.yaw=cam.yaw;
+  if(UI.panel==='comp')closePanel();
+}
+function resetMotion(){for(const k in A)if(k!=='explode')A[k].t=DEF[k];}
+
+/* kontrol: ['btn',label,aksi] atau ['rng',label,min,max,step,get,set,format] */
+function controls(id){
+  const tog=(k,a,b)=>['btn',A[k].t>.5?b:a,()=>setA(k,A[k].t>.5?0:1)];
+  const rng=(label,k,min,max,fmt)=>['rng',label,min,max,.01,()=>A[k].t,v=>setA(k,v),fmt];
+  const pct=v=>Math.round(v*100)+'%';
+  const vol=['rng','Isi sampah',0,100,1,()=>bin().vol,v=>{bin().vol=v;pingT=1.2;refresh();},v=>Math.round(v)+'%'];
+  const lidBtn=tog('lid','Buka tutup','Tutup kembali');
+  switch(id){
+    case 'body':return [['btn','Putar 90°',()=>goal.yaw+=Math.PI/2],tog('lid','Buka tutup','Tutup kembali'),['btn','Ganti tampilan',()=>setView(UI.mode==='ext'?'int':'ext')]];
+    case 'lid':return [lidBtn,rng('Sudut buka','lid',0,1,v=>Math.round(v*106)+'°')];
+    case 'spray':return [['btn','Buka tutup → semprot',()=>{if(A.lid.t>.5){setA('lid',0);setTimeout(()=>setA('lid',1),600);}else setA('lid',1);}],['btn','Tutup kembali',()=>setA('lid',0)],rng('Tarikan sling','lid',0,1,pct)];
+    case 'filter':return [tog('filter','Angkat kartrid','Pasang kembali'),rng('Angkat','filter',0,1,pct)];
+    case 'piston':return [['btn','Tekan',()=>{setA('lid',0);setA('piston',1);}],['btn','Angkat',()=>setA('piston',0)],['rng','Tekanan',0,1,.01,()=>A.piston.t,v=>{setA('lid',0);setA('piston',v);},pct]];
+    case 'led':return [vol];
+    case 'camOuter':return [rng('Geser arah','camOuter',-1,1,v=>Math.round(v*34)+'°'),['btn','Uji jepret (Foto 1)',()=>{flash();addLog(bin().id+': uji jepret kamera pembuang');}]];
+    case 'camInner':return [rng('Geser arah','camInner',-1,1,v=>Math.round(v*29)+'°'),['btn','Uji jepret (Foto 2)',()=>{flash();addLog(bin().id+': uji jepret kamera permukaan sampah');}]];
+    case 'sensor':return [rng('Miringkan','sensor',-1,1,v=>Math.round(v*26)+'°'),vol,['btn','Ping ultrasonik',()=>{pingT=2;toast(`Jarak ${num(DEPTH_CM*(1-bin().vol/100))} cm → volume ${Math.round(bin().vol)}%`);}]];
+    case 'switch':return [['btn','Tekan plunger',()=>{setA('switch',1);setA('lid',0);}],['btn','Lepas (tutup dibuka)',()=>{setA('switch',0);setA('lid',1);}]];
+    case 'chamber':return [vol,lidBtn];
+    case 'mesh':return [tog('mesh','Tarik saringan','Masukkan lagi'),rng('Posisi','mesh',0,1,pct)];
+    case 'tank':return [['rng','Isi tangki',0,100,1,()=>bin().tank,v=>{bin().tank=v;refresh();},v=>Math.round(v)+'%'],tog('tap','Buka keran','Tutup keran')];
+    case 'tap':return [tog('tap','Buka keran','Tutup keran'),rng('Bukaan','tap',0,1,pct)];
+    case 'elec':return [tog('elec','Buka penutup','Pasang penutup'),['btn','Kirim paket LoRa',sendPacket]];
+    case 'antenna':return [rng('Sudut antena','antenna',0,1,v=>Math.round(v*77)+'°'),['btn','Kirim paket LoRa',sendPacket]];
+    case 'wheels':return [['btn','Putar maju',()=>A.wheels.t+=6.2832],['btn','Putar mundur',()=>A.wheels.t-=6.2832]];
+  }
+  return [];
+}
+function sendPacket(){
+  const b=bin();radioT=2.2;
+  const msg=`{"bin":"${b.id}","vol":${Math.round(b.vol)},"evt":0,"bat":${b.bat.toFixed(2)}}`;
+  addLog((S.gateway?'LoRa diterima gateway: ':'LoRa terkirim tanpa penerima: ')+msg,!S.gateway);toast(msg);
+}
+function flash(){const s=$('stage');if(!REDUCED&&s.animate)s.animate([{filter:'brightness(1.6)'},{filter:'none'}],{duration:320,easing:'ease-out'});toast('Jepret (simulasi)');}
+let dockCtl=[];
+function renderDock(){
+  const id=UI.focus;if(!id)return;dockCtl=controls(id);
+  let btns='',rngs='';
+  dockCtl.forEach((c,i)=>{
+    if(c[0]==='btn')btns+=`<button class="btn sm" data-ctl="${i}">${c[1]}</button>`;
+    else rngs+=`<label class="rng"><span>${c[1]}</span><input type="range" data-rng="${i}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${c[5]()}"><output>${c[7](c[5]())}</output></label>`;
+  });
+  $('dock').innerHTML=`<h3><span>${C[id].n}</span><span style="display:flex;gap:6px"><button class="btn sm" data-act="motionreset">Reset gerak</button><button class="btn sm on" data-act="exit">Keluar fokus</button></span></h3>${rngs}<div class="row">${btns}</div>`;
+}
+$('dock').addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(!b)return;dockCtl[+b.dataset.ctl][2]();renderDock();refresh();});
+$('dock').addEventListener('input',e=>{const i=e.target.dataset.rng;if(i===undefined)return;const c=dockCtl[+i];c[6](+e.target.value);e.target.nextElementSibling.textContent=c[7](+e.target.value);});
+
+/* =========================================================
+   PANEL KIRI: Komponen, Informasi, Malasa App
+   ========================================================= */
+const TABS={info:[['int','Integrasi'],['how','Cara Kerja'],['spec','Spesifikasi & Biaya']],app:[['dash','Dasbor'],['photo','Timbulan & Foto'],['acc','Akun'],['pay','Bin & Bayar']]};
+function openPanel(type){
+  UI.panel=type;$('app').classList.add('panel-open');
+  ['bInfo','rInfo'].forEach(i=>$(i).classList.toggle('on',type==='info'));
+  ['bApp','rApp'].forEach(i=>$(i).classList.toggle('on',type==='app'));
+  $('rList').classList.toggle('on',type==='list'||type==='comp');
+  renderPanel(true);
+}
+function closePanel(){
+  UI.panel=null;$('app').classList.remove('panel-open');
+  ['bInfo','rInfo','bApp','rApp','rList'].forEach(i=>$(i).classList.remove('on'));
+  if(UI.focus)exitFocus();
+}
+function renderPanel(animate){
+  const p=UI.panel;if(!p)return;
+  const body=$('body'),y=animate?0:body.scrollTop;
+  $('ptitle').textContent={comp:'Komponen',list:'Daftar komponen',info:'Informasi Malasa',app:'Dasbor Malasa App'}[p];
+  const tabs=TABS[p],cur=p==='info'?UI.infoTab:UI.appTab;
+  $('tabs').innerHTML=tabs?tabs.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${t[0]===cur?'on':''}">${t[1]}</button>`).join(''):'';
+  $('tabs').style.display=tabs?'':'none';
+  body.innerHTML=p==='comp'?vComp():p==='list'?vList():p==='info'?({int:vInt,how:vHow,spec:vSpec})[UI.infoTab]():({dash:vDash,photo:vPhoto,acc:vAcc,pay:vPay})[UI.appTab]();
+  body.classList.remove('anim');if(animate){void body.offsetWidth;body.classList.add('anim');}
+  body.scrollTop=y;markStep();
+}
+function vComp(){
+  const c=C[UI.focus];if(!c)return vList();
+  let live='';
+  const b=bin();
+  if(['led','sensor','chamber'].includes(UI.focus))live=`<div class="card">${b.id}: <b>${Math.round(b.vol)}%</b> · LED ${ledOf(b.vol)} · jarak ${num(DEPTH_CM*(1-b.vol/100))} cm</div>`;
+  if(['tank','tap'].includes(UI.focus))live=`<div class="card">Isi tangki (simulasi): <b>${Math.round(b.tank)}%</b></div>`;
+  return `<h4 style="font-size:19px">${c.n}</h4><span class="tag p">${c.r}</span><dl><dt>Letak</dt><dd>${c.loc}</dd><dt>Fungsi</dt><dd>${c.f}</dd><dt>Peran</dt><dd>${c.r}</dd></dl>${live}<p class="note">Gunakan kartu kontrol di panggung untuk menggerakkan komponen ini.</p><div class="row"><button class="btn sm" data-act="panel" data-v="list">Semua komponen</button></div>`;
+}
+function vList(){return Object.entries(C).map(([id,c])=>`<button class="card hov between" style="width:100%;text-align:left" data-act="part" data-v="${id}"><span><b>${c.n}</b><br><span class="note">${c.loc}</span></span><span>→</span></button>`).join('');}
+function vInt(){return `
+<h4>Tiga bagian, satu ekosistem</h4>
+<div class="card"><b>Malasa Bin</b><p>Tong 120 L yang memisahkan padat dan cair, mengukur volume (HC-SR04), memotret, dan mengirim data.</p></div>
+<div class="card" style="border-color:#FBCFE8"><b style="color:var(--pink)">Malasa Spray</b><p>Penyemprot eco-enzyme yang digerakkan engsel tutup lewat tuas dan kawat sling. Bebas listrik.</p></div>
+<div class="card"><b>Malasa App</b><p>Dasbor pembudidaya maggot dan pengurus RT: persentase penuh, notifikasi jemput, audit 2 foto.</p></div>
+<h4>Jalur data</h4>
+<div class="card"><div class="flow"><span class="tag">ESP32 + LoRa 923 MHz</span>→<span class="tag">1 LoRaWAN Gateway (rumah pembudidaya)</span>→<span class="tag">Cloud API</span></div><p class="note">Telemetri ringan: volume dan baterai.</p></div>
+<div class="card"><div class="flow"><span class="tag">2 × ESP32-CAM</span>→<span class="tag">Wi-Fi HTTPS POST</span>→<span class="tag">Object Storage</span></div><p class="note">Foto tidak lewat LoRa. VGA, sekitar 35–50 KB per foto.</p></div>
+<h4>Dual camera</h4>
+<p>Foto 1 (pembuang) saat tutup dibuka. Foto 2 (permukaan sampah) saat tutup ditutup.</p>
+<div class="warn"><b>Penghapusan otomatis 30 hari.</b> Jadwal pg_cron berjalan tiap hari pukul 02.00 menghapus metadata lebih tua dari 30 hari. Object Storage memakai lifecycle rule 30 hari untuk file fotonya, sehingga kapasitas tidak penuh.</div>`;}
+const STEPS=[
+ ['Warga membuka tutup','Sling menarik pelatuk Malasa Spray (mekanis). Saklar memberi sinyal, Foto 1 pembuang diambil.'],
+ ['Membuang sampah organik','Hanya organik. Tanpa plastik dan minyak jelantah.'],
+ ['Saring dan pres','Cairan melewati mesh 1,5 mm ke tangki lindi. Piston menekan sampah agar lebih kering dan padat.'],
+ ['Tutup ditutup','Foto 2 permukaan sampah diambil. HC-SR04 mengukur volume, LED diperbarui.'],
+ ['Pengiriman data','Telemetri: LoRa → Gateway → Cloud. Foto: Wi-Fi. Heartbeat tiap 5 menit.'],
+ ['Panen lindi / POC','Keran bawah dibuka untuk menampung cairan.'],
+ ['Pengambilan sampah','Pembudidaya maggot mengangkut sampah padat dan mencatat pembayaran per kg di Malasa App.']];
+function vHow(){return `<button class="btn pri" data-act="flow">▶ Putar alur di model 3D</button><ol class="steps" style="margin-top:14px">${STEPS.map(s=>`<li><b>${s[0]}</b><br>${s[1]}</li>`).join('')}</ol>`;}
+const COST=[['Tong HDPE 120 L beroda',450000],['ESP32 DevKit',75000],['Modul LoRa SX1276 + antena',110000],['ESP32-CAM OV2640 (2 unit)',170000],['HC-SR04',15000],['Limit/reed switch + 3 LED',20000],['Baterai 18650, holder, pengisi',150000],['Kotak kedap air + kabel',75000],['Saringan stainless mesh 1,5 mm',90000],['Piston press stainless',120000],['Keran + sekat tangki',45000],['Malasa Spray (botol, tuas, sling)',60000],['Filter karbon aktif',35000],['Perakitan dan lain-lain',150000]];
+const cost=COST.map(c=>c[1]);let gwCost=2500000;
+const costTotal=()=>cost.reduce((a,b)=>a+b,0);
+function vSpec(){return `
+<h4>Spesifikasi utama</h4>
+<table>
+<tr><td>Kapasitas tong</td><td>120 L, HDPE beroda</td></tr><tr><td>Kontroler</td><td>ESP32 + SX1276</td></tr><tr><td>Radio</td><td>LoRa 923 MHz</td></tr>
+<tr><td>Kamera</td><td>2 × ESP32-CAM OV2640</td></tr><tr><td>Sensor volume</td><td>HC-SR04, 75 cm</td></tr><tr><td>LED (firmware)</td><td>&lt;70 · 70–89 · ≥90%</td></tr>
+<tr><td>Status (backend)</td><td>&lt;70 · 70–84 · ≥85%</td></tr><tr><td>Database</td><td>PostgreSQL, retensi 30 hari</td></tr><tr><td>Backend</td><td>Python FastAPI</td></tr></table>
+<h4>Estimasi biaya produksi 1 tong</h4>
+<div class="warn"><b>Angka asumsi.</b> Dokumen infrastruktur tidak memuat harga. Ubah sesuai survei toko sebelum dipakai di proposal.</div>
+<table>${COST.map((c,i)=>`<tr><td>${c[0]}</td><td><input class="money" type="number" min="0" step="5000" value="${cost[i]}" data-cost="${i}" aria-label="Harga ${c[0]}"></td></tr>`).join('')}
+<tr><th>Total per tong</th><th id="costT">${rp(costTotal())}</th></tr></table>
+<h4>Infrastruktur kawasan (terpisah)</h4>
+<table><tr><td>LoRaWAN Gateway, 1 unit per wilayah</td><td><input class="money" type="number" min="0" step="100000" value="${gwCost}" data-gw="1" aria-label="Harga gateway"></td></tr></table>
+<p class="note">Sudah termasuk: komponen pada tabel dan perakitan. Belum termasuk: internet/Wi-Fi di lokasi tong, layanan cloud, ongkos kirim, dan perawatan (isi ulang eco-enzyme, ganti karbon).</p>`;}
+const barHtml=v=>`<div class="bar"><i class="${status(v)[1]}" style="width:${Math.round(v)}%"></i></div>`;
+const logHtml=l=>`<div class="card" style="${l.p?'border-color:#FBCFE8;background:var(--pink50)':''}"><span class="note">${clock(l.t)}</span><br><span style="overflow-wrap:anywhere">${l.m}</span></div>`;
+function vDash(){
+  const full=S.bins.filter(b=>b.vol>=85).length,kg=S.bins.reduce((a,b)=>a+kgOf(b),0),avg=S.bins.reduce((a,b)=>a+b.vol,0)/S.bins.length;
+  return `<div class="metrics"><div class="card">Jumlah tong<b>${S.bins.length}</b></div><div class="card">Siap angkut<b style="color:var(--pink)">${full}</b></div><div class="card">Kapasitas rata-rata<b>${Math.round(avg)}%</b></div><div class="card">Estimasi organik<b>${num(kg)} kg</b></div></div>
+  <p class="note">Berat diperkirakan dari volume (kapasitas ${CAP_L} L × asumsi ${num(DENSITY,2)} kg/L). Tong tidak memiliki timbangan.</p>
+  <h4>Koneksi (simulasi)</h4><div class="card between"><div class="flow">LoRa → LoRaWAN Gateway → Cloud</div><span class="tag ${S.gateway?'':'r'}">${S.gateway?'Terhubung':'Terputus'}</span></div>
+  <h4>Tong</h4>${S.bins.map((b,i)=>`<button class="card hov ${i===UI.binIdx?'sel':''}" style="width:100%;text-align:left" data-act="bin" data-v="${i}"><div class="between"><b>${b.id}</b><span class="tag ${status(b.vol)[1]}">${status(b.vol)[0]}</span></div>${b.loc} · ${Math.round(b.vol)}% · ${b.bat.toFixed(2)} V${barHtml(b.vol)}</button>`).join('')}
+  <h4>Log dan notifikasi</h4>${S.logs.slice(0,6).map(logHtml).join('')}`;
+}
+function vPhoto(){
+  return `<h4>Sebaran timbulan</h4><div class="card"><svg viewBox="0 0 100 92" style="width:100%" role="img" aria-label="Denah skematis titik tong"><rect width="100" height="92" rx="4" fill="#ECFDF5"/><path d="M0 52H100M50 0V92" stroke="#fff" stroke-width="7"/>${S.bins.map((b,i)=>`<circle cx="${b.x}" cy="${b.y}" r="${4+b.vol/14}" fill="${b.vol>=85?'#DB2777':b.vol>=70?'#D97706':'#15803D'}" opacity=".85"/><text x="${b.x}" y="${b.y+16}" text-anchor="middle" font-size="4.2" fill="#052E16">${b.id.slice(7)} · ${Math.round(b.vol)}%</text>`).join('')}</svg><p class="note">Denah skematis, bukan peta berskala.</p></div>
+  <div class="warn"><b>Auto-delete ${RETAIN} hari.</b> Tanggal simulasi: ${clock(nowSim())}. <div class="row"><button class="btn sm" data-act="days">Majukan 2 hari (uji hapus)</button></div></div>
+  <h4>Kejadian pembuangan (${S.events.length})</h4>
+  ${S.events.length?S.events.slice(0,12).map(e=>{const age=Math.floor((nowSim()-e.t)/DAY),k=KLABEL[e.k];return `<div class="card hov"><div class="between"><b>${e.bin}</b><span class="tag ${k[1]}">${k[0]}</span></div><span class="note">${clock(e.t)} · volume ${e.vol}% · dihapus dalam ${Math.max(0,RETAIN-age)} hari</span>
+  <div class="photos"><figure>${photoUser(e)}<figcaption>Foto 1: Pembuang (tutup dibuka)</figcaption></figure><figure>${photoWaste(e)}<figcaption>Foto 2: Permukaan sampah (ditutup)</figcaption></figure></div>
+  <div class="row">${[['bersih','Bersih'],['plastik','Plastik'],['jelantah','Jelantah']].map(o=>`<button class="btn sm ${e.k===o[0]?'on':''}" data-act="audit" data-v="${e.id}:${o[0]}">${o[1]}</button>`).join('')}</div></div>`;}).join(''):'<p>Belum ada kejadian dalam 30 hari terakhir.</p>'}
+  <p class="note">Gambar adalah ilustrasi. Kontaminasi diperiksa manual oleh pengelola; database menyimpannya sebagai is_contaminated (ya/tidak).</p>`;
+}
+function vAcc(){
+  const kg=S.tx.reduce((a,t)=>a+t.kg,0),tot=S.tx.reduce((a,t)=>a+t.total,0);
+  return `<div class="card"><b style="font-size:15px">Pak Slamet</b> <span class="tag n">akun contoh</span><br>Pembudidaya maggot, pengelola RT 01–04 · ${S.bins.length} titik tong</div>
+  <h4>LoRaWAN Gateway di rumah pembudidaya</h4><div class="card"><div class="between"><span>Status</span><span class="tag ${S.gateway?'':'r'}">${S.gateway?'Online':'Offline'}</span></div><div class="row"><button class="btn sm" data-act="gw">${S.gateway?'Simulasikan gateway mati':'Hidupkan gateway'}</button></div><p class="note">Saat offline telemetri tidak diterima. Foto memakai jalur Wi-Fi yang terpisah.</p></div>
+  <h4>Ringkasan</h4><div class="metrics"><div class="card">Diambil<b>${num(kg)} kg</b></div><div class="card">Dibayar<b style="font-size:18px">${rp(tot)}</b></div></div>
+  <h4>Riwayat pengambilan dan pembayaran</h4>${S.tx.map(t=>`<div class="card"><div class="between"><b>${t.id}</b><b>${rp(t.total)}</b></div><span class="note">${t.bin} · ${num(t.kg)} kg × ${rp(t.rate)} · ${clock(t.t)}</span></div>`).join('')}
+  <div class="row"><button class="btn sm" data-act="resetdata">Reset data simulasi</button></div>`;
+}
+function selectPay(id){const b=S.bins.find(x=>x.id===id);UI.pay={bin:id,kg:Math.round(kgOf(b)*10)/10,confirm:false,done:null};}
+const payError=()=>{const k=UI.pay.kg;return !(k>0)?'Isi berat lebih dari 0 kg.':k>CAP_KG*1.25?`Melebihi batas ${num(CAP_KG*1.25)} kg untuk satu tong.`:!(S.tariff>0)?'Isi tarif lebih dari Rp0.':'';};
+function payBox(){
+  const P=UI.pay,b=S.bins.find(x=>x.id===P.bin);
+  return `<div class="card sel" id="payBox"><b>Bayar pengambilan: ${b.id}</b>
+  <label class="rng" style="grid-template-columns:1fr 110px"><span>Berat diambil (kg)</span><input class="field" id="kg" type="number" inputmode="decimal" min="0" step="0.1" value="${P.kg}"></label>
+  <input type="range" id="kgR" min="0" max="${Math.ceil(CAP_KG)}" step="0.5" value="${P.kg}" aria-label="Geser berat">
+  <label class="rng" style="grid-template-columns:1fr 110px"><span>Tarif per kg (Rp)</span><input class="field" id="tar" type="number" inputmode="numeric" min="0" step="50" value="${S.tariff}"></label>
+  <div class="between" style="margin-top:10px"><span id="calc">${num(P.kg||0)} kg × ${rp(S.tariff||0)}</span><span class="total" id="tot">${rp((P.kg||0)*(S.tariff||0))}</span></div>
+  <p class="note" id="perr" style="color:var(--pink)">${payError()}</p>
+  <div class="row">${P.confirm?`<button class="btn pri" data-act="paynow">Ya, bayar sekarang</button><button class="btn" data-act="paycancel">Batal</button>`:`<button class="btn pri" id="payBtn" data-act="payask" ${payError()?'disabled':''}>Bayar sesuai kg</button>`}</div></div>`;
+}
+function vPay(){
+  const P=UI.pay;
+  const done=P.done?`<div class="card" style="border-color:var(--g700);background:var(--g50)"><b>✓ Pembayaran tercatat (${P.done.id})</b><br>${num(P.done.kg)} kg dari ${P.done.bin} · <b>${rp(P.done.total)}</b><p class="note">Simulasi: tidak ada uang yang berpindah.</p></div>`:'';
+  return `${done}<p class="note">Pilih tong setelah sampahnya diambil, sesuaikan dengan hasil timbang, lalu bayar.</p>
+  ${S.bins.map(b=>`<div class="card hov"><div class="between"><b>${b.id}</b><span class="tag ${status(b.vol)[1]}">${status(b.vol)[0]}</span></div>${b.loc}${barHtml(b.vol)}<div class="between"><span>${Math.round(b.vol)}% · ±${num(kgOf(b))} kg tersedia</span><button class="btn sm" data-act="paysel" data-v="${b.id}" ${b.vol<1?'disabled':''}>Ambil &amp; bayar</button></div></div>${P.bin===b.id?payBox():''}`).join('')}`;
+}
+function doPay(){
+  if(payError())return;
+  const P=UI.pay,b=S.bins.find(x=>x.id===P.bin),total=Math.round(P.kg*S.tariff);
+  const t={id:'TRX-'+String(8+S.tx.length-1).padStart(4,'0'),bin:b.id,kg:P.kg,rate:S.tariff,total,t:nowSim()};
+  S.tx.unshift(t);b.vol=Math.max(0,b.vol-P.kg/CAP_KG*100);
+  UI.binIdx=S.bins.indexOf(b);UI.pay={bin:null,kg:0,confirm:false,done:t};pingT=2;
+  addLog(`Pembayaran ${t.id}: ${num(t.kg)} kg, ${rp(total)}. Sisa ${b.id} ${Math.round(b.vol)}%`);
+  toast('Pembayaran dikonfirmasi: '+rp(total));renderPanel(true);$('body').scrollTop=0;
+}
+
+/* =========================================================
+   RINGKASAN, PENANDA, EVENT
+   ========================================================= */
+function refresh(){
+  const b=bin(),st=status(b.vol);
+  $('binNow').innerHTML=`<span class="tag ${st[1]}">${st[0]}</span>${barHtml(b.vol)}${Math.round(b.vol)}% · LED ${ledOf(b.vol)} · ${b.bat.toFixed(2)} V<p class="note">${b.loc}</p>`;
+  $('binSel').innerHTML=S.bins.map((x,i)=>`<option value="${i}" ${i===UI.binIdx?'selected':''}>${x.id}</option>`).join('');
+  $('logMini').innerHTML=S.logs.slice(0,3).map(l=>`<div class="log" style="${l.p?'color:var(--pink)':''}"><time>${new Date(l.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</time><span>${l.m}</span></div>`).join('');
+  $('sumTitle').textContent=b.id+' · '+b.loc;
+  $('sum').innerHTML=`<b>${Math.round(b.vol)}%</b> penuh · ±${num(kgOf(b))} kg · lindi ${Math.round(b.tank)}%`;
+  const ev=S.events.find(e=>e.bin===b.id)||S.events[0];$('thumb').innerHTML=ev?photoWaste(ev):'';
+  $('badge').textContent=S.bins.filter(x=>x.vol>=85).length||'';
+  if(UI.panel&&!(document.activeElement&&$('body').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))renderPanel(false);
+}
+let soon=0;function refreshSoon(){if(!soon)soon=setTimeout(()=>{soon=0;refresh();},300);}
+
+const pins={};
+function buildPins(){
+  for(const [id,c] of Object.entries(C)){
+    if(id==='body'||id==='chamber')continue;
+    const b=document.createElement('button');b.className='pin'+(c.key?' key':'')+(id==='spray'?' pk':'')+(id==='camInner'||id==='camOuter'?' l':'')+(id==='camInner'?' up':'');
+    b.innerHTML=`<i></i><span>${c.n}</span>`;b.setAttribute('aria-label',c.n);b.onclick=()=>focusPart(id);
+    $('hot').appendChild(b);pins[id]=b;
+  }
+}
+function placePins(){
+  const r=cv.getBoundingClientRect(),show=UI.labels&&!UI.focus&&pointers.size===0;
+  for(const [id,el] of Object.entries(pins)){
+    const c=C[id];
+    let vis=show&&(UI.mode==='int'||c.ext||c.key);
+    if(vis){
+      const p=bounds(id).c,s=M.point(VP,p);
+      /* sembunyikan penanda pada sisi yang membelakangi kamera */
+      const toEye=sub(eye,p);
+      const out=id==='elec'||id==='antenna'?toEye[0]>0:['led','camOuter','tap'].includes(id)?toEye[2]>0:true;
+      vis=out&&s[3]>0;
+      if(vis)el.style.transform=`translate(${(s[0]*.5+.5)*r.width-7}px,${(.5-s[1]*.5)*r.height-11}px)`;
+    }
+    el.style.display=vis?'flex':'none';
+    el.querySelector('span').textContent=c.n+(UI.mode==='ext'&&!c.ext?' (di dalam)':'');
+  }
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset.v;
+  if(a==='view'){if(UI.focus)exitFocus();setView(v);}
+  else if(a==='panel'){
+    if(UI.panel===v){closePanel();return;}
+    if(UI.focus){UI.panel=null;exitFocus();}
+    openPanel(v);
+  }
+  else if(a==='apptab'){if(UI.focus){UI.panel=null;exitFocus();}UI.appTab=v;openPanel('app');}
+  else if(a==='tab'){if(UI.panel==='info')UI.infoTab=v;else UI.appTab=v;renderPanel(true);}
+  else if(a==='close')closePanel();
+  else if(a==='exit')exitFocus();
+  else if(a==='part')focusPart(v);
+  else if(a==='motionreset'){resetMotion();parts=[];setTimeout(renderDock,0);}
+  else if(a==='reset'){stopFlow();parts=[];resetMotion();closePanel();UI.explode=false;setA('explode',0);$('tEx').classList.remove('on');setView('ext');Object.assign(goal,{yaw:HOME.yaw,pitch:HOME.pitch,zoom:1});goal.target=[...HOME.target];}
+  else if(a==='zoom')zoomBy(+v>0?1.18:.85);
+  else if(a==='camreset'){goal.zoom=1;if(UI.focus)focusPart(UI.focus);else{goal.yaw=HOME.yaw;goal.pitch=HOME.pitch;goal.target=[...HOME.target];}}
+  else if(a==='labels'){UI.labels=!UI.labels;el.classList.toggle('on',UI.labels);}
+  else if(a==='explode'){if(UI.focus)exitFocus();UI.explode=!UI.explode;if(UI.explode)setView('int');setA('explode',UI.explode?1:0);el.classList.toggle('on',UI.explode);}
+  else if(a==='flow'){if(innerWidth<=820)closePanel();playFlow();}
+  else if(a==='bin'){UI.binIdx=+v;pingT=1.5;refresh();}
+  else if(a==='audit'){const [id,k]=v.split(':'),ev=S.events.find(x=>x.id===+id);if(ev){ev.k=k;addLog(`${ev.bin}: foto diperiksa, ${KLABEL[k][0].toLowerCase()}`,k!=='bersih');}}
+  else if(a==='days'){S.offset+=2*DAY;const n=cleanup();addLog(`pg_cron 02.00 (simulasi): ${n} kejadian berusia > 30 hari dihapus`,n>0);toast(n+' kejadian dihapus otomatis');}
+  else if(a==='gw'){S.gateway=!S.gateway;addLog('Gateway '+(S.gateway?'online kembali':'offline'),!S.gateway);}
+  else if(a==='paysel'){selectPay(v);renderPanel(false);const x=$('payBox');if(x)x.scrollIntoView({block:'nearest'});}
+  else if(a==='payask'){if(!payError()){UI.pay.confirm=true;renderPanel(false);}}
+  else if(a==='paycancel'){UI.pay.confirm=false;renderPanel(false);}
+  else if(a==='paynow')doPay();
+  else if(a==='resetdata'){S=seedState();UI.binIdx=0;UI.pay={bin:null,kg:0,confirm:false,done:null};refresh();toast('Data simulasi direset');}
+});
+$('body').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.cost!==undefined){cost[+t.dataset.cost]=Math.max(0,+t.value||0);$('costT').textContent=rp(costTotal());}
+  else if(t.dataset.gw)gwCost=Math.max(0,+t.value||0);
+  else if(['kg','kgR','tar'].includes(t.id)){
+    if(t.id==='tar')S.tariff=Math.max(0,+t.value||0);else{UI.pay.kg=Math.max(0,+t.value||0);$(t.id==='kg'?'kgR':'kg').value=UI.pay.kg;}
+    UI.pay.confirm=false;const P=UI.pay;
+    $('calc').textContent=`${num(P.kg)} kg × ${rp(S.tariff)}`;$('tot').textContent=rp(P.kg*S.tariff);$('perr').textContent=payError();
+    const btn=$('payBtn');if(btn)btn.disabled=!!payError();else renderPanel(false);
+  }
+});
+$('binSel').addEventListener('change',e=>{UI.binIdx=+e.target.value;pingT=1.5;refresh();});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(UI.focus)exitFocus();else closePanel();}});
+
+/* =========================================================
+   MULAI
+   ========================================================= */
+function resize(){
+  const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);
+  const w=Math.max(2,Math.round(r.width*dpr)),h=Math.max(2,Math.round(r.height*dpr));
+  if(w===W&&h===H)return;W=cv.width=w;H=cv.height=h;
+  freeFB(fbA);freeFB(fbB);freeFB(fbPick);
+  fbA=makeFB(Math.ceil(W/2),Math.ceil(H/2));fbB=makeFB(Math.ceil(W/2),Math.ceil(H/2));fbPick=makeFB(W,H);
+}
+let last=0;
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000||.016);last=t;
+  resize();step(dt);
+  blurAmt=REDUCED?(UI.focus?1:0):Math.max(0,Math.min(1,blurAmt+(UI.focus?dt:-dt)/.28));
+  updateCamera(REDUCED?1:1-Math.exp(-dt*8));
+  render();placePins();
+  requestAnimationFrame(loop);
+}
+['list','ext','int','info','app'].forEach(n=>$('r'+n[0].toUpperCase()+n.slice(1)).innerHTML=icon(n));
+cleanup();refresh();$('rExt').classList.add('on');
+if(gl){
+  try{
+    initGL();buildModel();buildHelpers();buildPins();
+    cam.dist=50;requestAnimationFrame(loop);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ /* label 3D memakai font yang sudah dimuat */
+      const m=meshes.find(x=>x.tex&&x.front);if(m)m.tex=texture(512,184,c=>{c.textAlign='center';c.fillStyle='#fff';c.font='800 92px "Plus Jakarta Sans",sans-serif';c.fillText('Malasa.App',256,108);c.font='600 30px "Plus Jakarta Sans",sans-serif';c.fillText('Enov KSKM UNEJ 2027',256,160);});});
+  }catch(err){console.error(err);$('nogl').style.display='block';}
+}else $('nogl').style.display='block';
+</script>
+</body>
+</html>
