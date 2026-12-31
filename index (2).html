@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malasa App</title>
+<meta name="claude:search" content="Aplikasi web pengelolaan sampah organik dengan tong Malasa Bin dan budidaya maggot. Pembudidaya memantau tong, melihat foto kejadian buang, dan membayar per kg yang dibagi ke tiga rumah. Warga melihat tong kelompoknya dan menukar koin. Tampilan putih, hijau, dan sedikit pink.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Malasa App: putih, hijau, aksen pink. Satu tema terang sesuai arahan desain. */
+:root {
+  --bg: #F8FAF9;
+  --surface: #FFFFFF;
+  --ink: #052E16;
+  --muted: #4B6355;
+  --line: #DDE7E0;
+  --green: #15803D;
+  --green-dark: #166534;
+  --green-soft: #DCFCE7;
+  --green-faint: #ECFDF5;
+  --pink: #DB2777;
+  --pink-ink: #9D174D;
+  --pink-soft: #FDF2F8;
+  --radius: 14px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font: inherit; color: inherit; font-variant-numeric: tabular-nums; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h2 { font-size: 16px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+h3 { font-size: 13px; font-weight: 700; }
+small { font-size: 12px; color: var(--muted); display: block; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Header */
+header { background: var(--surface); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 34px; height: 34px; }
+.brand h1 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; background: var(--green-faint); border-radius: 999px; padding: 4px; flex: 1 1 260px; max-width: 340px; }
+.roles button { border: 0; background: transparent; border-radius: 999px; padding: 8px 12px; font-weight: 600; transition: background .22s ease-out, color .22s ease-out; }
+.roles button[aria-pressed="true"] { background: var(--green-dark); color: #fff; }
+
+nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--surface); z-index: 6; }
+#tabs { display: flex; gap: 4px; }
+#tabs button { flex: 1; border: 0; background: none; padding: 12px 4px 10px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+#tabs button[aria-selected="true"] { color: var(--green-dark); border-bottom-color: var(--green); }
+
+#account-bar { padding-top: 14px; }
+main { padding-block: 16px 24px; display: flex; flex-direction: column; gap: 16px; min-height: 60vh; }
+footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-block: 0 28px; }
+
+/* Layout & kartu */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.grid > .wide, .grid > .kpis:first-child { grid-column: 1 / -1; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.muted { color: var(--muted); font-size: 12.5px; }
+.grow { flex: 1; min-width: 0; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hover { transition: transform .22s ease-out, border-color .22s ease-out, box-shadow .22s ease-out; }
+@media (hover: hover) { .hover:hover { transform: translateY(-2px); border-color: #A7CDB4; box-shadow: 0 6px 16px rgba(5, 46, 22, .07); } }
+.card.focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.kpis.two .kpi { border: 0; background: var(--green-faint); }
+.kpi span { font-size: 12.5px; color: var(--muted); }
+.kpi b { display: block; font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; margin-block: 2px; }
+
+.pill { display: inline-block; flex: none; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #EEF3F0; color: var(--muted); }
+.pill.solid { background: var(--green-soft); color: var(--green-dark); }
+.pill.pink { background: var(--pink-soft); color: var(--pink-ink); }
+
+.rows li { display: flex; align-items: center; gap: 10px; padding-block: 10px; border-top: 1px solid var(--line); }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.row-btn { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 0; text-align: left; }
+.rank { width: 22px; flex: none; font-weight: 800; color: var(--green); }
+.spark { width: 60px; height: 30px; flex: none; }
+.spark rect { fill: #9CCBAB; }
+.spark rect.last { fill: var(--green-dark); }
+
+.chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.chain li { position: relative; background: var(--green-faint); border-radius: 10px; padding: 10px 8px; text-align: center; font-size: 12.5px; }
+.chain li + li::before { content: "→"; position: absolute; left: -15px; top: 50%; transform: translateY(-50%); color: var(--green); font-weight: 800; }
+
+.scroll-x { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; }
+
+.meter { margin-top: 8px; }
+.meter-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.meter-track { height: 7px; background: var(--green-soft); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+.meter-track i { display: block; height: 100%; background: var(--green); border-radius: 99px; transition: width .28s ease-out; }
+.meter.warn .meter-track { background: #FBE4F0; }
+.meter.warn .meter-track i { background: var(--pink); }
+.meter.warn b { color: var(--pink-ink); }
+
+.subgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.sub { margin-top: 4px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 14px; font-weight: 700; transition: background .2s ease-out; }
+.btn:hover:not(:disabled) { background: var(--green-faint); }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--green-dark); }
+.btn:disabled { opacity: .5; }
+.btn.full { width: 100%; padding-block: 11px; }
+
+/* Timbulan & galeri */
+.bars button { display: grid; grid-template-columns: 70px minmax(0, 1fr) 72px; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 5px 0; font-size: 12.5px; text-align: left; }
+.bars i { height: 12px; display: block; }
+.bars em { display: block; height: 100%; background: var(--green); border-radius: 0 4px 4px 0; }
+.bars button:hover em { background: var(--green-dark); }
+.bars b { text-align: right; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+.chip[data-value="plastik"][aria-pressed="true"], .chip[data-value="minyak"][aria-pressed="true"] { background: var(--pink); border-color: var(--pink); }
+.events { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.event { gap: 8px; padding: 12px; }
+.event.flagged { border-color: #F4B6D2; }
+.event .pill { align-self: flex-start; }
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.photos svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.photos figcaption { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+
+/* Tong */
+.map { width: 100%; max-width: 440px; height: auto; align-self: center; background: var(--green-faint); border-radius: 10px; }
+.m-road { stroke: #fff; stroke-width: 9; fill: none; }
+.m-link { stroke: #86B998; stroke-width: 1.2; stroke-dasharray: 3 4; }
+.m-gw { fill: var(--ink); }
+.map text { text-anchor: middle; font-size: 10px; font-weight: 700; }
+.map .m-gwt { fill: #fff; }
+.m-pin { cursor: pointer; }
+.m-pin circle { fill: var(--surface); stroke: #9DB3A5; stroke-width: 2; }
+.m-pin text { fill: var(--ink); }
+.m-pin.ready circle { fill: var(--green); stroke: var(--green-dark); }
+.m-pin.urgent circle { fill: var(--pink); stroke: var(--pink-ink); }
+.m-pin.ready text:not(.m-sub), .m-pin.urgent text:not(.m-sub) { fill: #fff; }
+.legend { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #9DB3A5; }
+.key.urgent { background: var(--pink); border-color: var(--pink-ink); }
+.key.ready { background: var(--green); border-color: var(--green-dark); }
+.bin-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.bin { scroll-margin-top: 60px; }
+.bin-body { display: flex; gap: 14px; align-items: flex-start; }
+.cutaway { width: 100px; flex: none; }
+.c-lid { fill: var(--green-dark); }
+.c-body { fill: var(--surface); stroke: var(--green-dark); stroke-width: 3; }
+.c-organic { fill: #86C79B; }
+.c-grate { stroke: var(--green-dark); stroke-width: 3; stroke-dasharray: 6 3; }
+.c-lindi { fill: #A3A948; }
+.c-door { fill: rgba(255, 255, 255, .65); stroke: var(--green-dark); stroke-width: 1.5; }
+.c-handle { stroke: var(--green-dark); stroke-width: 3; stroke-linecap: round; }
+.c-spray { fill: var(--green); }
+.c-spray.low { fill: var(--pink); }
+.c-wheel { fill: var(--ink); }
+.big { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.huge { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.houses { background: var(--bg); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; }
+.houses b { display: inline-block; min-width: 62px; color: var(--green-dark); }
+
+/* Akun & warga */
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; }
+dt { color: var(--muted); }
+dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.balance { background: var(--green-dark); border-color: var(--green-dark); color: #fff; align-self: stretch; justify-content: center; }
+.balance small { color: var(--green-soft); }
+.rewards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.reward { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px 12px; text-align: left; }
+.reward[data-category="diamond"] { background: var(--pink-soft); border-color: #F9C9DF; }
+.reward[data-category="diamond"] b { color: var(--pink-ink); }
+.in { color: var(--green); }
+.out { color: var(--pink-ink); }
+.empty { color: var(--muted); padding-block: 8px; }
+
+/* Form & dialog */
+.field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 13px; }
+.field.inline { flex-direction: row; align-items: center; gap: 8px; }
+input:not([type="checkbox"]):not([type="radio"]), select { border: 1px solid #B9CCBF; background: var(--surface); border-radius: 10px; padding: 9px 12px; font-size: 16px; min-width: 0; width: 100%; font-weight: 500; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--green); width: 17px; height: 17px; flex: none; }
+dialog { border: 0; padding: 0; background: transparent; color: var(--ink); width: min(440px, calc(100% - 24px)); max-height: calc(100% - 32px); }
+dialog::backdrop { background: rgba(5, 46, 22, .35); }
+dialog[open] { animation: rise .24s ease-out; }
+.sheet { background: var(--surface); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.sheet form, .receipt { display: flex; flex-direction: column; gap: 12px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.total b { font-size: 26px; font-weight: 800; }
+.split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+.split li { background: var(--green-faint); border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; }
+.split b { display: block; font-size: 18px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+.error { color: var(--pink-ink); font-weight: 600; font-size: 12.5px; }
+.error:empty { display: none; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.option { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.option span { flex: 1; }
+.option small { width: 100%; padding-left: 27px; }
+.option.off { opacity: .6; }
+#toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); width: max-content; max-width: calc(100% - 32px); background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 16px; opacity: 0; pointer-events: none; transition: opacity .22s ease-out, transform .22s ease-out; z-index: 20; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Motion */
+@keyframes rise { from { opacity: .2; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+main.enter > * { animation: rise .26s ease-out; }
+main.enter .event { animation: rise .26s ease-out backwards; animation-delay: calc(var(--i) * 35ms); }
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rewards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roles { max-width: none; }
+}
+@media (max-width: 420px) {
+  .spark { display: none; }
+  #tabs button { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#166534"/><path d="M9 12h16l-2 15H11z" fill="#fff"/><rect x="7.5" y="7.5" width="19" height="3.5" rx="1.5" fill="#DCFCE7"/><circle cx="17" cy="19.5" r="3.2" fill="#EC4899"/></svg>
+      <div><h1>Malasa App</h1><small>Enov KSKM UNEJ 2027 · data contoh</small></div>
+    </div>
+    <div class="roles" role="group" aria-label="Pilih mode">
+      <button type="button" data-action="role" data-role="farmer" aria-pressed="true">Pembudidaya</button>
+      <button type="button" data-action="role" data-role="warga" aria-pressed="false">Warga</button>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap" id="tabs" role="tablist" aria-label="Halaman"></div></nav>
+
+<div class="wrap" id="account-bar" hidden>
+  <label class="field">Masuk sebagai (akun contoh)<select id="house-select"></select></label>
+</div>
+
+<main class="wrap" id="main"><noscript>Aktifkan JavaScript untuk menjalankan Malasa App.</noscript></main>
+
+<footer class="wrap">
+  <small>Prototipe: sensor, kamera, dan pembayaran disimulasikan.</small>
+  <button type="button" class="btn small" data-action="reset">Reset data contoh</button>
+</footer>
+
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Konfigurasi bisnis dan data contoh Malasa App */
+(function (M) {
+  'use strict';
+
+  M.CONFIG = {
+    TARIFF: 250,            // Rp per kg (1 koin = Rp1)
+    HOUSES_PER_BIN: 3,
+    BIN_LITERS: 120,
+    CAP_KG: 45,             // kapasitas berat kompartemen organik
+    LINDI_CAP_L: 20,
+    RETENTION_DAYS: 30,
+    READY_PCT: 0.7,
+    SPRAY_LOW: 25,
+    LINDI_HIGH: 0.75,
+    BATTERY_LOW: 25,
+    WEIGH_TOLERANCE: 1.15,  // selisih timbangan terhadap estimasi sensor
+    STORAGE_KEY: 'malasa-app-v1'
+  };
+
+  M.FARMER = {
+    name: 'Joko Prasetyo',
+    unit: 'Rumah Maggot Tegalboto',
+    area: 'Sumbersari, Jember',
+    gatewayId: 'GW-MLS-01'
+  };
+
+  M.REWARDS = {
+    pulsa: {
+      label: 'Pulsa', field: 'Nomor HP', placeholder: '081234567890',
+      pattern: /^08\d{8,11}$/, hint: 'Diawali 08, total 10–13 angka.',
+      items: [
+        { id: 'p5', label: 'Pulsa Rp5.000', cost: 5000 },
+        { id: 'p10', label: 'Pulsa Rp10.000', cost: 10000 },
+        { id: 'p25', label: 'Pulsa Rp25.000', cost: 25000 }
+      ]
+    },
+    internet: {
+      label: 'Internet', field: 'Nomor HP', placeholder: '081234567890',
+      pattern: /^08\d{8,11}$/, hint: 'Diawali 08, total 10–13 angka.',
+      items: [
+        { id: 'k1', label: 'Kuota 1 GB', cost: 8000 },
+        { id: 'k3', label: 'Kuota 3 GB', cost: 18000 },
+        { id: 'k8', label: 'Kuota 8 GB', cost: 35000 }
+      ]
+    },
+    token: {
+      label: 'Token listrik', field: 'Nomor meter', placeholder: '12345678901',
+      pattern: /^\d{11,12}$/, hint: '11 atau 12 angka.',
+      items: [
+        { id: 't20', label: 'Token Rp20.000', cost: 20000 },
+        { id: 't50', label: 'Token Rp50.000', cost: 50000 }
+      ]
+    },
+    diamond: {
+      label: 'Diamond game', field: 'ID pemain', placeholder: '123456789',
+      pattern: /^\d{5,12}$/, hint: '5 sampai 12 angka.',
+      items: [
+        { id: 'd12', label: '12 diamond', cost: 3500 },
+        { id: 'd50', label: '50 diamond', cost: 12000 },
+        { id: 'd140', label: '140 diamond', cost: 32000 }
+      ]
+    }
+  };
+
+  var DAY = 86400000;
+  var HOUR = 3600000;
+
+  var BINS = [
+    { id: 'MLS-A01', area: 'Gang Melati', x: 72, y: 58, kg: 36.5, daily: [5.8, 6.4, 6.0, 6.9, 5.5, 6.3, 6.5], lindi: 11.2, spray: 62, batt: 88, rssi: -79,
+      houses: ['Keluarga Sari', 'Keluarga Hidayat', 'Keluarga Wulandari'] },
+    { id: 'MLS-A02', area: 'Gang Kenanga', x: 228, y: 46, kg: 41, daily: [5.4, 5.9, 6.1, 5.2, 6.0, 5.8, 6.2], lindi: 16.5, spray: 48, batt: 76, rssi: -91,
+      houses: ['Keluarga Rahman', 'Keluarga Lestari', 'Keluarga Gunawan'] },
+    { id: 'MLS-A03', area: 'Gang Mawar', x: 268, y: 118, kg: 18, daily: [4.2, 4.8, 4.4, 4.9, 4.1, 4.6, 4.5], lindi: 6.4, spray: 81, batt: 93, rssi: -84,
+      houses: ['Keluarga Fauzi', 'Keluarga Puspita', 'Keluarga Santoso'] },
+    { id: 'MLS-A04', area: 'Gang Cempaka', x: 214, y: 176, kg: 33, daily: [4.7, 5.3, 5.1, 4.6, 5.4, 4.9, 5.0], lindi: 13.1, spray: 15, batt: 64, rssi: -96,
+      houses: ['Keluarga Anwar', 'Keluarga Maharani', 'Keluarga Susanto'] },
+    { id: 'MLS-A05', area: 'Gang Anggrek', x: 96, y: 180, kg: 9.5, daily: [3.6, 4.0, 3.5, 4.1, 3.9, 3.7, 3.8], lindi: 3.2, spray: 90, batt: 18, rssi: -108,
+      houses: ['Keluarga Nugroho', 'Keluarga Aisyah', 'Keluarga Wibowo'] },
+    { id: 'MLS-A06', area: 'Gang Flamboyan', x: 46, y: 122, kg: 27, daily: [4.0, 4.5, 3.9, 4.4, 4.3, 4.1, 4.2], lindi: 9.0, spray: 37, batt: 81, rssi: -87,
+      houses: ['Keluarga Kurniawan', 'Keluarga Dewi', 'Keluarga Hakim'] }
+  ];
+
+  var PICKUP_DAYS = [27, 22, 17, 12, 8, 3];
+  var PICKUP_KG = [28.4, 31.0, 26.5, 29.8, 33.2, 27.6];
+
+  /* Kejadian buang: [hari lalu, jam lalu, indeks rumah, jenis] */
+  var EVENT_PLAN = [
+    [0, 2, 0, 'aman'], [0, 7, 1, 'aman'], [1, 3, 2, 'aman'],
+    [4, 5, 0, 'aman'], [11, 1, 1, 'aman'], [21, 6, 2, 'aman'], [28, 4, 0, 'aman']
+  ];
+  var CONTAMINATED = {
+    'MLS-A01-3': 'plastik', 'MLS-A02-1': 'minyak', 'MLS-A04-0': 'plastik',
+    'MLS-A04-4': 'minyak', 'MLS-A06-2': 'plastik'
+  };
+
+  M.seed = function (now) {
+    var bins = BINS.map(function (b) {
+      return {
+        id: b.id, area: b.area, x: b.x, y: b.y, kg: b.kg, daily: b.daily.slice(),
+        lindiL: b.lindi, spray: b.spray, battery: b.batt, rssi: b.rssi, rotation: 0,
+        houses: b.houses.map(function (name, i) {
+          return { id: b.id + '-R' + (i + 1), name: name, unit: 'Rumah ' + (i + 1) };
+        })
+      };
+    });
+
+    var transactions = [];
+    var events = [];
+    var logs = [];
+
+    bins.forEach(function (bin, bi) {
+      PICKUP_DAYS.forEach(function (d, i) {
+        var kg = Math.round((PICKUP_KG[(i + bi) % PICKUP_KG.length] - bi * 0.6) * 10) / 10;
+        var split = M.splitCoins(Math.round(kg * M.CONFIG.TARIFF), bin.rotation, bin.houses);
+        bin.rotation = split.nextRotation;
+        transactions.push({
+          id: 'TRX-' + bin.id.slice(-3) + '-' + (i + 1), binId: bin.id,
+          ts: now - d * DAY - (bi + 2) * HOUR, kg: kg, total: split.total,
+          shares: split.shares, srok: true
+        });
+      });
+
+      EVENT_PLAN.forEach(function (p, i) {
+        events.push({
+          id: 'EV-' + bin.id.slice(-3) + '-' + (i + 1), binId: bin.id,
+          houseId: bin.houses[p[2]].id,
+          ts: now - p[0] * DAY - (p[1] + bi * 0.4) * HOUR,
+          kg: Math.round((1.1 + ((i * 7 + bi * 3) % 11) / 8) * 10) / 10,
+          type: CONTAMINATED[bin.id + '-' + i] || 'aman'
+        });
+      });
+
+      logs.push({ id: 'LOG-S' + bi, binId: bin.id, kind: 'spray', ts: now - (5 + bi * 2) * DAY, note: 'Isi ulang Malasa Spray' });
+    });
+    logs.push({ id: 'LOG-P1', binId: 'MLS-A03', kind: 'poc', ts: now - 6 * DAY, note: 'Panen POC 14 L' });
+
+    var redemptions = [
+      { id: 'TKR-001', houseId: 'MLS-A01-R1', ts: now - 9 * DAY, category: 'pulsa', label: 'Pulsa Rp5.000', cost: 5000, dest: '081200001111' },
+      { id: 'TKR-002', houseId: 'MLS-A01-R2', ts: now - 14 * DAY, category: 'diamond', label: '12 diamond', cost: 3500, dest: '10020030' }
+    ];
+
+    return { version: 1, seq: 100, bins: bins, transactions: transactions, events: events, redemptions: redemptions, logs: logs };
+  };
+})(window.Malasa = window.Malasa || {});
+</script>
+<script>
+/* State dan aturan bisnis. Tidak menyentuh DOM. */
+(function (M) {
+  'use strict';
+
+  var C = M.CONFIG;
+  var DAY = 86400000;
+
+  /* Bagi koin ke 3 rumah. Sisa pembagian digilir agar adil dan total selalu pas. */
+  M.splitCoins = function (total, rotation, houses) {
+    var n = houses.length;
+    var base = Math.floor(total / n);
+    var rest = total - base * n;
+    var shares = houses.map(function (h) { return { houseId: h.id, coins: base }; });
+    for (var i = 0; i < rest; i++) shares[(rotation + i) % n].coins += 1;
+    return { total: total, shares: shares, nextRotation: (rotation + rest) % n };
+  };
+
+  var state = null;
+
+  function read() {
+    try {
+      var raw = window.localStorage.getItem(C.STORAGE_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      if (data && data.version === 1 && Array.isArray(data.bins) && Array.isArray(data.transactions) &&
+          Array.isArray(data.events) && Array.isArray(data.redemptions) && Array.isArray(data.logs)) return data;
+    } catch (e) { /* penyimpanan diblokir atau rusak: pakai data contoh */ }
+    return null;
+  }
+
+  function save() {
+    try { window.localStorage.setItem(C.STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { /* tetap berjalan di memori */ }
+  }
+
+  /* Retensi 30 hari: kejadian beserta fotonya dihapus. Transaksi tetap disimpan. */
+  function purge(now) {
+    state.events = state.events.filter(function (ev) { return now - ev.ts < C.RETENTION_DAYS * DAY; });
+  }
+
+  function nextId(prefix) {
+    state.seq += 1;
+    return prefix + '-' + state.seq;
+  }
+
+  function bin(id) {
+    return state.bins.filter(function (b) { return b.id === id; })[0] || null;
+  }
+
+  function findHouse(houseId) {
+    for (var i = 0; i < state.bins.length; i++) {
+      var b = state.bins[i];
+      for (var j = 0; j < b.houses.length; j++) {
+        if (b.houses[j].id === houseId) return { bin: b, house: b.houses[j] };
+      }
+    }
+    return null;
+  }
+
+  function maxKg(b) {
+    return Math.min(C.CAP_KG, Math.floor(b.kg * C.WEIGH_TOLERANCE * 10) / 10);
+  }
+
+  /* Hitung rincian pembayaran tanpa mengubah state. */
+  function quote(binId, input) {
+    var b = bin(binId);
+    if (!b) return { ok: false, error: 'Tong tidak ditemukan.' };
+    var text = String(input).trim().replace(',', '.');
+    if (text === '') return { ok: false, error: 'Masukkan berat hasil timbang.' };
+    if (!/^\d+(\.\d)?$/.test(text)) return { ok: false, error: 'Gunakan angka dengan paling banyak 1 desimal, misalnya 12,5.' };
+    var kg = Number(text);
+    if (kg <= 0) return { ok: false, error: 'Berat harus lebih dari 0 kg.' };
+    if (kg > maxKg(b)) return { ok: false, error: 'Maksimal ' + String(maxKg(b)).replace('.', ',') + ' kg untuk tong ini (estimasi sensor + toleransi 15%).' };
+    var split = M.splitCoins(Math.round(kg * C.TARIFF), b.rotation, b.houses);
+    return { ok: true, kg: kg, total: split.total, shares: split.shares, nextRotation: split.nextRotation,
+      after: Math.max(0, Math.round((b.kg - kg) * 10) / 10) };
+  }
+
+  function pay(binId, input, srokDone) {
+    var q = quote(binId, input);
+    if (!q.ok) return q;
+    var b = bin(binId);
+    var tx = { id: nextId('TRX'), binId: binId, ts: Date.now(), kg: q.kg, total: q.total, shares: q.shares, srok: !!srokDone };
+    state.transactions.push(tx);
+    b.rotation = q.nextRotation;
+    b.kg = q.after;
+    save();
+    return { ok: true, tx: tx, bin: b };
+  }
+
+  function balance(houseId) {
+    var income = 0;
+    state.transactions.forEach(function (t) {
+      t.shares.forEach(function (s) { if (s.houseId === houseId) income += s.coins; });
+    });
+    state.redemptions.forEach(function (r) { if (r.houseId === houseId) income -= r.cost; });
+    return income;
+  }
+
+  function redeem(houseId, category, itemId, destination) {
+    if (!findHouse(houseId)) return { ok: false, error: 'Akun rumah tidak ditemukan.' };
+    var cat = M.REWARDS[category];
+    var item = cat && cat.items.filter(function (i) { return i.id === itemId; })[0];
+    if (!item) return { ok: false, error: 'Pilih nominal penukaran.' };
+    var dest = String(destination).replace(/[\s-]/g, '');
+    if (!cat.pattern.test(dest)) return { ok: false, error: cat.field + ' belum sesuai. ' + cat.hint };
+    if (balance(houseId) < item.cost) return { ok: false, error: 'Saldo koin tidak cukup.' };
+    var entry = { id: nextId('TKR'), houseId: houseId, ts: Date.now(), category: category, label: item.label, cost: item.cost, dest: dest };
+    state.redemptions.push(entry);
+    save();
+    return { ok: true, entry: entry };
+  }
+
+  function refillSpray(binId) {
+    var b = bin(binId);
+    if (!b) return;
+    b.spray = 100;
+    state.logs.push({ id: nextId('LOG'), binId: binId, kind: 'spray', ts: Date.now(), note: 'Isi ulang Malasa Spray' });
+    save();
+  }
+
+  function harvestLindi(binId) {
+    var b = bin(binId);
+    if (!b || b.lindiL <= 0) return 0;
+    var liters = b.lindiL;
+    b.lindiL = 0;
+    state.logs.push({ id: nextId('LOG'), binId: binId, kind: 'poc', ts: Date.now(), note: 'Panen POC ' + String(liters).replace('.', ',') + ' L' });
+    save();
+    return liters;
+  }
+
+  function init() {
+    state = read() || M.seed(Date.now());
+    purge(Date.now());
+    save();
+  }
+
+  function reset() {
+    state = M.seed(Date.now());
+    save();
+  }
+
+  M.store = {
+    init: init, reset: reset, purge: function () { purge(Date.now()); save(); },
+    get state() { return state; },
+    bin: bin, findHouse: findHouse, maxKg: maxKg, quote: quote, pay: pay,
+    balance: balance, redeem: redeem, refillSpray: refillSpray, harvestLindi: harvestLindi
+  };
+})(window.Malasa = window.Malasa || {});
+</script>
+<script>
+/* Format angka/waktu, turunan status, dan komponen visual bersama. */
+(function (M) {
+  'use strict';
+
+  var C = M.CONFIG;
+  var DAY = 86400000;
+
+  var nf0 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+  var nf1 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+  var dtf = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  var dayf = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+
+  var ui = M.ui = {};
+
+  ui.int = function (v) { return nf0.format(v); };
+  ui.dec = function (v) { return nf1.format(v); };
+  ui.kg = function (v) { return nf1.format(v) + ' kg'; };
+  ui.rp = function (v) { return 'Rp' + nf0.format(v); };
+  ui.coin = function (v) { return nf0.format(v) + ' koin'; };
+  ui.time = function (ts) { return dtf.format(new Date(ts)); };
+
+  ui.esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  ui.sum = function (list, fn) { return list.reduce(function (a, x) { return a + fn(x); }, 0); };
+
+  /* Tren harian, estimasi penuh, dan prioritas angkut. */
+  ui.forecast = function (bin) {
+    var rate = ui.sum(bin.daily, function (v) { return v; }) / bin.daily.length;
+    var pct = Math.min(1, bin.kg / C.CAP_KG);
+    var days = Math.max(0, (C.CAP_KG - bin.kg) / rate);
+    var level = days <= 1 ? 'urgent' : (pct >= C.READY_PCT ? 'ready' : 'wait');
+    return { rate: rate, pct: pct, days: days, level: level, eta: Date.now() + days * DAY };
+  };
+
+  ui.etaText = function (f) {
+    if (f.days === 0) return 'Sudah penuh';
+    if (f.days < 1) return 'Penuh dalam ±' + Math.max(1, Math.round(f.days * 24)) + ' jam';
+    return 'Penuh ±' + dayf.format(new Date(f.eta)) + ' (' + nf1.format(f.days) + ' hari)';
+  };
+
+  ui.statusPill = function (level) {
+    var map = { urgent: ['pill pink', 'Angkut segera'], ready: ['pill solid', 'Siap angkut'], wait: ['pill', 'Belum perlu'] };
+    return '<span class="' + map[level][0] + '">' + map[level][1] + '</span>';
+  };
+
+  ui.meter = function (label, pct, valueText, warn) {
+    var w = Math.max(0, Math.min(100, Math.round(pct * 100)));
+    return '<div class="meter' + (warn ? ' warn' : '') + '"><div class="meter-head"><span>' + label + '</span><b>' + valueText +
+      '</b></div><div class="meter-track" role="img" aria-label="' + label + ' ' + w + ' persen"><i style="width:' + w + '%"></i></div></div>';
+  };
+
+  ui.spark = function (values) {
+    var max = Math.max.apply(null, values);
+    var bars = values.map(function (v, i) {
+      var h = Math.max(3, Math.round(v / max * 30));
+      var ago = values.length - 1 - i;
+      return '<rect x="' + (i * 10) + '" y="' + (32 - h) + '" width="8" height="' + h + '" rx="2" class="' + (ago === 0 ? 'last' : '') +
+        '"><title>' + (ago === 0 ? 'Kemarin' : (ago + 1) + ' hari lalu') + ': ' + nf1.format(v) + ' kg</title></rect>';
+    }).join('');
+    return '<svg class="spark" viewBox="0 0 68 32" role="img" aria-label="Tambahan berat 7 hari terakhir">' + bars + '</svg>';
+  };
+
+  /* Potongan samping Malasa Bin: organik di atas, pintu srok, tangki lindi di bawah. */
+  ui.cutaway = function (bin) {
+    var pct = Math.min(1, bin.kg / C.CAP_KG);
+    var lindi = Math.min(1, bin.lindiL / C.LINDI_CAP_L);
+    var oh = Math.round(86 * pct);
+    var lh = Math.round(30 * lindi);
+    return '<svg class="cutaway" viewBox="0 0 120 172" role="img" aria-label="Isi organik ' + Math.round(pct * 100) +
+      ' persen, air lindi ' + Math.round(lindi * 100) + ' persen">' +
+      '<rect class="c-lid" x="10" y="6" width="100" height="12" rx="5"/>' +
+      '<rect class="c-body" x="16" y="20" width="88" height="132" rx="8"/>' +
+      '<rect class="c-organic" x="20" y="' + (110 - oh) + '" width="80" height="' + oh + '" rx="3"/>' +
+      '<line class="c-grate" x1="18" y1="113" x2="102" y2="113"/>' +
+      '<rect class="c-lindi" x="20" y="' + (148 - lh) + '" width="80" height="' + lh + '" rx="3"/>' +
+      '<rect class="c-door" x="40" y="82" width="40" height="27" rx="3"/>' +
+      '<line class="c-handle" x1="52" y1="89" x2="68" y2="89"/>' +
+      '<circle class="c-spray' + (bin.spray < C.SPRAY_LOW ? ' low' : '') + '" cx="92" cy="122" r="4"/>' +
+      '<circle class="c-wheel" cx="30" cy="160" r="7"/><circle class="c-wheel" cx="90" cy="160" r="7"/>' +
+      '</svg>';
+  };
+
+  ui.typeLabel = { aman: 'Organik aman', plastik: 'Plastik', minyak: 'Minyak jelantah' };
+
+  function rng(seed) {
+    var h = 2166136261;
+    for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () {
+      h += 0x6D2B79F5;
+      var t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Ilustrasi pengganti foto kamera (simulasi). */
+  ui.photoPerson = function () {
+    return '<svg viewBox="0 0 160 120" role="img" aria-label="Ilustrasi foto pembuang saat tutup dibuka">' +
+      '<rect width="160" height="120" fill="#e7eee9"/><rect y="94" width="160" height="26" fill="#cfdad3"/>' +
+      '<circle cx="52" cy="38" r="13" fill="#64756b"/><path d="M30 104V74q0-19 22-19t22 19v30z" fill="#64756b"/>' +
+      '<path d="M68 68l28 2" stroke="#64756b" stroke-width="9" stroke-linecap="round"/>' +
+      '<rect x="90" y="62" width="42" height="42" rx="5" fill="#166534"/>' +
+      '<rect x="112" y="30" width="9" height="42" rx="3" fill="#15803d" transform="rotate(28 116 62)"/></svg>';
+  };
+
+  ui.photoSurface = function (ev) {
+    var r = rng(ev.id);
+    var colors = ['#7a8f3c', '#a3642c', '#c9a227', '#5d7a32', '#8c5a3c', '#b9c46a'];
+    var blobs = '';
+    for (var i = 0; i < 26; i++) {
+      blobs += '<ellipse cx="' + (24 + r() * 112).toFixed(1) + '" cy="' + (20 + r() * 80).toFixed(1) + '" rx="' + (5 + r() * 12).toFixed(1) +
+        '" ry="' + (4 + r() * 8).toFixed(1) + '" fill="' + colors[Math.floor(r() * colors.length)] + '" transform="rotate(' +
+        Math.floor(r() * 40 - 20) + ' 80 60)"/>';
+    }
+    var flag = '';
+    if (ev.type === 'plastik') {
+      flag = '<path d="M62 46l22-8 17 13-7 22-24 3-13-15z" fill="#e8f4ff" stroke="#7aa7d0" stroke-width="1.5"/>' +
+        '<rect x="50" y="32" width="58" height="50" fill="none" stroke="#db2777" stroke-width="2.5" stroke-dasharray="6 3"/>';
+    } else if (ev.type === 'minyak') {
+      flag = '<ellipse cx="80" cy="60" rx="32" ry="20" fill="#f5c518" opacity=".72"/><ellipse cx="70" cy="54" rx="10" ry="4" fill="#fff6c2"/>' +
+        '<rect x="44" y="36" width="72" height="48" fill="none" stroke="#db2777" stroke-width="2.5" stroke-dasharray="6 3"/>';
+    }
+    return '<svg viewBox="0 0 160 120" role="img" aria-label="Ilustrasi permukaan sampah: ' + ui.typeLabel[ev.type] + '">' +
+      '<rect width="160" height="120" fill="#2f3a33"/><rect x="10" y="8" width="140" height="104" rx="16" fill="#4a4436"/>' + blobs + flag + '</svg>';
+  };
+
+  ui.retention = function (ts) {
+    var left = Math.max(1, Math.ceil((ts + C.RETENTION_DAYS * DAY - Date.now()) / DAY));
+    return '<span class="pill' + (left <= 3 ? ' pink' : '') + '">Dihapus otomatis ' + left + ' hari lagi</span>';
+  };
+
+  ui.empty = function (text) { return '<p class="empty">' + text + '</p>'; };
+})(window.Malasa = window.Malasa || {});
+</script>
+<script>
+/* Tampilan Mode Pembudidaya Maggot */
+(function (M) {
+  'use strict';
+
+  var C = M.CONFIG;
+  var ui = M.ui;
+  var DAY = 86400000;
+  var views = M.farmerViews = {};
+
+  function byPriority(bins) {
+    return bins.slice().sort(function (a, b) { return ui.forecast(a).days - ui.forecast(b).days; });
+  }
+
+  function notices(state) {
+    var list = [];
+    state.bins.forEach(function (b) {
+      var f = ui.forecast(b);
+      if (f.level === 'urgent') list.push([b, 'Kapasitas ' + Math.round(f.pct * 100) + '%. ' + ui.etaText(f) + '.']);
+      if (b.lindiL / C.LINDI_CAP_L >= C.LINDI_HIGH) list.push([b, 'Tangki lindi ' + ui.dec(b.lindiL) + ' L. Waktunya panen POC.']);
+      if (b.spray < C.SPRAY_LOW) list.push([b, 'Malasa Spray tinggal ' + b.spray + '%. Isi ulang.']);
+      if (b.battery < C.BATTERY_LOW) list.push([b, 'Baterai node ' + b.battery + '%. Ganti atau cas.']);
+      var dirty = state.events.filter(function (e) { return e.binId === b.id && e.type !== 'aman' && Date.now() - e.ts < 2 * DAY; });
+      if (dirty.length) list.push([b, dirty.length + ' kejadian kontaminasi dalam 48 jam.']);
+    });
+    return list;
+  }
+
+  function nodeHealth(b) {
+    if (b.battery < C.BATTERY_LOW) return ['Baterai lemah', 'pink'];
+    if (b.rssi <= -105) return ['Sinyal lemah', 'pink'];
+    return ['Online', ''];
+  }
+
+  function kpi(label, value, note) {
+    return '<div class="kpi"><span>' + label + '</span><b>' + value + '</b><small>' + note + '</small></div>';
+  }
+
+  views.dashboard = function (state) {
+    var collected = ui.sum(state.transactions, function (t) { return t.kg; });
+    var waiting = ui.sum(state.bins, function (b) { return b.kg; });
+    var coins = ui.sum(state.transactions, function (t) { return t.total; });
+    var healthy = state.bins.filter(function (b) { return nodeHealth(b)[1] === ''; }).length;
+    var alerts = notices(state);
+
+    var html = '<section class="kpis">' +
+      kpi('Tong aktif', state.bins.length, (state.bins.length * C.HOUSES_PER_BIN) + ' rumah terhubung') +
+      kpi('Organik terangkut', ui.kg(collected), 'sejak pencatatan') +
+      kpi('Di dalam tong', ui.kg(waiting), 'menunggu diangkut') +
+      kpi('Koin dibagikan', ui.int(coins), 'senilai ' + ui.rp(coins)) +
+      '</section>';
+
+    html += '<section class="card"><div class="card-head"><h2>Jaringan sensor</h2><span class="pill' + (healthy === state.bins.length ? ' solid' : '') + '">' +
+      healthy + ' dari ' + state.bins.length + ' node sehat</span></div>' +
+      '<ol class="chain"><li><b>' + state.bins.length + ' node LoRa</b><small>satu per tong</small></li>' +
+      '<li><b>1 gateway LoRaWAN</b><small>rumah pembudidaya</small></li><li><b>Cloud</b><small>sinkron (simulasi)</small></li></ol>' +
+      '<div class="scroll-x"><table><thead><tr><th>Tong</th><th>Baterai</th><th>Sinyal</th><th>Status</th></tr></thead><tbody>' +
+      state.bins.map(function (b) {
+        var h = nodeHealth(b);
+        return '<tr><td>' + b.id + '</td><td>' + b.battery + '%</td><td>' + b.rssi + ' dBm</td><td><span class="pill ' + h[1] + '">' + h[0] + '</span></td></tr>';
+      }).join('') + '</tbody></table></div></section>';
+
+    html += '<section class="card"><div class="card-head"><h2>Perlu perhatian</h2><span class="pill pink">' + alerts.length + '</span></div>' +
+      (alerts.length ? '<ul class="rows">' + alerts.map(function (n) {
+        return '<li><button class="row-btn" data-action="focus-bin" data-bin="' + n[0].id + '"><span><b>' + n[0].id + ' · ' + n[0].area +
+          '</b><small>' + n[1] + '</small></span><span aria-hidden="true">›</span></button></li>';
+      }).join('') + '</ul>' : ui.empty('Semua tong dalam kondisi baik.')) + '</section>';
+
+    html += '<section class="card wide"><div class="card-head"><h2>Prediksi jadwal angkut</h2><span class="muted">Urut prioritas, dari rata-rata 7 hari</span></div>' +
+      '<ol class="rows ranked">' + byPriority(state.bins).map(function (b, i) {
+        var f = ui.forecast(b);
+        return '<li><span class="rank">' + (i + 1) + '</span><div class="grow"><div class="line"><b>' + b.id + ' · ' + b.area + '</b>' + ui.statusPill(f.level) +
+          '</div><small>' + ui.kg(b.kg) + ' dari ' + C.CAP_KG + ' kg · +' + ui.dec(f.rate) + ' kg/hari · ' + ui.etaText(f) + '</small></div>' + ui.spark(b.daily) + '</li>';
+      }).join('') + '</ol></section>';
+
+    var logs = state.logs.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 6);
+    html += '<section class="card wide"><div class="card-head"><h2>Air lindi (POC) dan Malasa Spray</h2><span class="muted">Kompartemen bawah</span></div>' +
+      '<div class="subgrid">' + state.bins.map(function (b) {
+        var l = b.lindiL / C.LINDI_CAP_L;
+        return '<div class="tile"><h3>' + b.id + '</h3>' +
+          ui.meter('Lindi', l, ui.dec(b.lindiL) + ' / ' + C.LINDI_CAP_L + ' L', l >= C.LINDI_HIGH) +
+          ui.meter('Spray eco-enzyme', b.spray / 100, b.spray + '%', b.spray < C.SPRAY_LOW) +
+          '<div class="btns"><button class="btn small" data-action="harvest" data-bin="' + b.id + '"' + (b.lindiL > 0 ? '' : ' disabled') + '>Catat panen POC</button>' +
+          '<button class="btn small" data-action="refill" data-bin="' + b.id + '"' + (b.spray < 100 ? '' : ' disabled') + '>Catat isi spray</button></div></div>';
+      }).join('') + '</div><h3 class="sub">Log terakhir</h3><ul class="rows">' + logs.map(function (l) {
+        return '<li><div class="line grow"><span>' + l.binId + ' · ' + l.note + '</span><small>' + ui.time(l.ts) + '</small></div></li>';
+      }).join('') + '</ul></section>';
+
+    return '<div class="grid">' + html + '</div>';
+  };
+
+  function options(list, current) {
+    return list.map(function (o) {
+      return '<option value="' + o[0] + '"' + (o[0] === current ? ' selected' : '') + '>' + o[1] + '</option>';
+    }).join('');
+  }
+
+  views.gallery = function (state, view) {
+    var cutoff = Date.now() - C.RETENTION_DAYS * DAY;
+    var recent = state.events.filter(function (e) { return e.ts > cutoff; });
+    var totals = state.bins.map(function (b) {
+      var picked = state.transactions.filter(function (t) { return t.binId === b.id && t.ts > cutoff; });
+      return { bin: b, kg: b.kg + ui.sum(picked, function (t) { return t.kg; }) };
+    }).sort(function (a, b) { return b.kg - a.kg; });
+    var max = Math.max.apply(null, totals.map(function (t) { return t.kg; })) || 1;
+
+    var list = recent.filter(function (e) {
+      return (view.binFilter === 'all' || e.binId === view.binFilter) && (view.typeFilter === 'all' || e.type === view.typeFilter);
+    }).sort(function (a, b) { return b.ts - a.ts; });
+
+    var chips = [['all', 'Semua'], ['aman', 'Organik aman'], ['plastik', 'Plastik'], ['minyak', 'Minyak jelantah']].map(function (c) {
+      return '<button class="chip" data-action="type-filter" data-value="' + c[0] + '" aria-pressed="' + (view.typeFilter === c[0]) + '">' + c[1] + '</button>';
+    }).join('');
+
+    return '<section class="card"><div class="card-head"><h2>Sebaran timbulan</h2><span class="muted">Terangkut 30 hari + isi saat ini</span></div>' +
+      '<ul class="bars">' + totals.map(function (t) {
+        return '<li><button data-action="bin-filter" data-value="' + t.bin.id + '" title="' + t.bin.area + ': ' + ui.kg(t.kg) + '"><span>' + t.bin.id +
+          '</span><i><em style="width:' + (t.kg / max * 100).toFixed(1) + '%"></em></i><b>' + ui.kg(t.kg) + '</b></button></li>';
+      }).join('') + '</ul></section>' +
+      '<div class="filters"><label class="field inline">Tong<select id="bin-filter">' +
+      options([['all', 'Semua tong']].concat(state.bins.map(function (b) { return [b.id, b.id + ' · ' + b.area]; })), view.binFilter) +
+      '</select></label><div class="chips" role="group" aria-label="Filter kontaminasi">' + chips + '</div></div>' +
+      '<p class="muted">' + list.length + ' kejadian. Foto di prototipe ini berupa ilustrasi simulasi.</p>' +
+      (list.length ? '<div class="events">' + list.map(function (e, i) {
+        var found = M.store.findHouse(e.houseId);
+        return '<article class="card event' + (e.type !== 'aman' ? ' flagged' : '') + '" style="--i:' + Math.min(i, 6) + '">' +
+          '<div class="photos"><figure>' + ui.photoPerson() + '<figcaption>1. Pembuang (tutup dibuka)</figcaption></figure>' +
+          '<figure>' + ui.photoSurface(e) + '<figcaption>2. Permukaan (tutup ditutup)</figcaption></figure></div>' +
+          '<div class="line"><b>' + e.binId + ' · ' + found.house.unit + '</b><span class="pill ' + (e.type === 'aman' ? 'solid' : 'pink') + '">' + ui.typeLabel[e.type] + '</span></div>' +
+          '<small>' + ui.time(e.ts) + ' · ' + found.house.name + ' · +' + ui.kg(e.kg) + '</small>' + ui.retention(e.ts) + '</article>';
+      }).join('') + '</div>' : ui.empty('Tidak ada kejadian untuk filter ini.'));
+  };
+
+  function map(state) {
+    var gx = 156, gy = 108;
+    var links = state.bins.map(function (b) { return '<line class="m-link" x1="' + gx + '" y1="' + gy + '" x2="' + b.x + '" y2="' + b.y + '"/>'; }).join('');
+    var pins = state.bins.map(function (b) {
+      var f = ui.forecast(b);
+      return '<g class="m-pin ' + f.level + '" data-action="focus-bin" data-bin="' + b.id + '" tabindex="0" role="button" aria-label="' + b.id + ', ' + Math.round(f.pct * 100) + ' persen">' +
+        '<circle cx="' + b.x + '" cy="' + b.y + '" r="17"/><text x="' + b.x + '" y="' + (b.y + 4) + '">' + b.id.slice(-3) + '</text>' +
+        '<text class="m-sub" x="' + b.x + '" y="' + (b.y + 30) + '">' + Math.round(f.pct * 100) + '%</text></g>';
+    }).join('');
+    return '<svg class="map" viewBox="0 0 312 220" aria-label="Denah persebaran tong (skematik)">' +
+      '<path class="m-road" d="M0 88H312M0 150H312M140 0V220M248 0V220"/>' + links +
+      '<rect class="m-gw" x="' + (gx - 14) + '" y="' + (gy - 12) + '" width="28" height="24" rx="5"/><text class="m-gwt" x="' + gx + '" y="' + (gy + 4) + '">GW</text>' + pins + '</svg>';
+  }
+
+  views.bins = function (state) {
+    return '<section class="card map-card"><div class="card-head"><h2>Persebaran tong</h2><span class="muted">Denah skematik</span></div>' + map(state) +
+      '<p class="legend"><span><i class="key urgent"></i>Angkut segera</span><span><i class="key ready"></i>Siap angkut</span><span><i class="key wait"></i>Belum perlu</span></p></section>' +
+      '<div class="bin-list">' + byPriority(state.bins).map(function (b) {
+        var f = ui.forecast(b);
+        var l = b.lindiL / C.LINDI_CAP_L;
+        return '<article class="card bin hover" id="bin-' + b.id + '"><div class="card-head"><div><h2>' + b.id + '</h2><span class="muted">' + b.area + ' · ' + C.BIN_LITERS + ' L</span></div>' +
+          ui.statusPill(f.level) + '</div>' +
+          '<div class="bin-body">' + ui.cutaway(b) + '<div class="grow"><p class="big">' + ui.kg(b.kg) + '</p><small>siap diambil, ' + Math.round(f.pct * 100) + '% dari ' + C.CAP_KG + ' kg</small>' +
+          ui.meter('Lindi / POC', l, ui.dec(b.lindiL) + ' L', l >= C.LINDI_HIGH) +
+          ui.meter('Malasa Spray', b.spray / 100, b.spray + '%', b.spray < C.SPRAY_LOW) + '</div></div>' +
+          '<ul class="houses">' + b.houses.map(function (h) { return '<li><b>' + h.unit + '</b> ' + h.name + '</li>'; }).join('') + '</ul>' +
+          '<button class="btn primary full" data-action="open-pay" data-bin="' + b.id + '"' + (b.kg > 0 ? '' : ' disabled') + '>' +
+          (b.kg > 0 ? 'Catat Pengambilan &amp; Bayar per Kg' : 'Tong sudah kosong') + '</button></article>';
+      }).join('') + '</div>';
+  };
+
+  function txRow(t) {
+    return '<li><div class="grow"><div class="line"><b>' + t.binId + ' · ' + ui.kg(t.kg) + '</b><b>' + ui.rp(t.total) + '</b></div>' +
+      '<small>' + ui.time(t.ts) + ' · ' + t.id + (t.srok ? ' · pintu srok ditutup' : '') + '</small>' +
+      '<small>' + t.shares.map(function (s, i) { return 'Rumah ' + (i + 1) + ': ' + ui.int(s.coins); }).join(' · ') + ' koin</small></div></li>';
+  }
+
+  views.account = function (state, view) {
+    var tx = state.transactions.slice().sort(function (a, b) { return b.ts - a.ts; });
+    var shown = view.allTx ? tx : tx.slice(0, 8);
+    var kg = ui.sum(tx, function (t) { return t.kg; });
+    var coins = ui.sum(tx, function (t) { return t.total; });
+    var safe = state.events.filter(function (e) { return e.type === 'aman'; }).length;
+    var compliance = state.events.length ? Math.round(safe / state.events.length * 100) : 100;
+
+    return '<div class="grid"><section class="card"><div class="card-head"><h2>' + M.FARMER.name + '</h2><span class="pill solid">Pembudidaya</span></div>' +
+      '<dl><dt>Unit usaha</dt><dd>' + M.FARMER.unit + '</dd><dt>Wilayah layanan</dt><dd>' + M.FARMER.area + ' · ' + state.bins.length + ' tong</dd>' +
+      '<dt>Gateway</dt><dd>' + M.FARMER.gatewayId + ' · online (simulasi)</dd><dt>Lokasi gateway</dt><dd>Rumah pembudidaya</dd>' +
+      '<dt>Tarif</dt><dd>' + ui.rp(C.TARIFF) + ' per kg</dd></dl></section>' +
+      '<section class="card"><div class="card-head"><h2>Ringkasan dampak</h2></div><div class="kpis two">' +
+      kpi('Total terolah', ui.kg(kg), 'jadi pakan maggot') +
+      kpi('Pembagian koin', ui.int(tx.length * C.HOUSES_PER_BIN), 'kali ke rumah warga') +
+      kpi('Nilai dibagikan', ui.int(coins), 'koin') +
+      kpi('Kepatuhan pilah', compliance + '%', 'kejadian bersih, 30 hari') + '</div></section>' +
+      '<section class="card wide"><div class="card-head"><h2>Riwayat pengambilan dan pembayaran</h2><span class="muted">' + tx.length + ' transaksi</span></div>' +
+      '<ul class="rows">' + shown.map(txRow).join('') + '</ul>' +
+      (tx.length > 8 ? '<button class="btn full" data-action="toggle-tx">' + (view.allTx ? 'Tampilkan lebih sedikit' : 'Lihat semua transaksi') + '</button>' : '') +
+      '</section></div>';
+  };
+})(window.Malasa = window.Malasa || {});
+</script>
+<script>
+/* Tampilan Mode Warga: hanya tong milik kelompok 3 rumah pengguna. */
+(function (M) {
+  'use strict';
+
+  var C = M.CONFIG;
+  var ui = M.ui;
+  var views = M.wargaViews = {};
+
+  function incomeOf(state, houseId) {
+    var list = [];
+    state.transactions.forEach(function (t) {
+      t.shares.forEach(function (s) {
+        if (s.houseId === houseId) list.push({ ts: t.ts, amount: s.coins, title: 'Bagian dari pengambilan ' + ui.kg(t.kg), id: t.id });
+      });
+    });
+    return list;
+  }
+
+  function spentOf(state, houseId) {
+    return state.redemptions.filter(function (r) { return r.houseId === houseId; }).map(function (r) {
+      return { ts: r.ts, amount: -r.cost, title: 'Tukar ' + r.label, id: r.id };
+    });
+  }
+
+  function ledger(list) {
+    if (!list.length) return ui.empty('Belum ada catatan koin.');
+    return '<ul class="rows">' + list.map(function (x) {
+      return '<li><div class="grow"><div class="line"><span>' + x.title + '</span><b class="' + (x.amount < 0 ? 'out' : 'in') + '">' +
+        (x.amount < 0 ? '−' : '+') + ui.int(Math.abs(x.amount)) + '</b></div><small>' + ui.time(x.ts) + ' · ' + x.id + '</small></div></li>';
+    }).join('') + '</ul>';
+  }
+
+  views.bin = function (state, view) {
+    var found = M.store.findHouse(view.houseId);
+    var b = found.bin;
+    var f = ui.forecast(b);
+    var balance = M.store.balance(view.houseId);
+    var l = b.lindiL / C.LINDI_CAP_L;
+
+    var events = state.events.filter(function (e) { return e.binId === b.id; }).sort(function (a, c) { return c.ts - a.ts; });
+
+    var rewards = Object.keys(M.REWARDS).map(function (key) {
+      var cat = M.REWARDS[key];
+      var min = cat.items[0].cost;
+      return '<button class="reward hover" data-action="open-redeem" data-category="' + key + '"><b>' + cat.label + '</b><small>mulai ' + ui.coin(min) + '</small></button>';
+    }).join('');
+
+    return '<div class="grid">' +
+      '<section class="card balance"><span>Saldo koin ' + found.house.name + '</span><p class="huge">' + ui.int(balance) + '</p><small>1 koin = Rp1. Diterima tiap pembudidaya membayar isi tong kelompok.</small></section>' +
+      '<section class="card"><div class="card-head"><div><h2>' + b.id + '</h2><span class="muted">' + b.area + ' · tong kelompok Anda</span></div>' + ui.statusPill(f.level) + '</div>' +
+      '<div class="bin-body">' + ui.cutaway(b) + '<div class="grow"><p class="big">' + Math.round(f.pct * 100) + '%</p><small>' + ui.kg(b.kg) + ' dari ' + C.CAP_KG + ' kg. ' + ui.etaText(f) + '</small>' +
+      ui.meter('Lindi / POC', l, ui.dec(b.lindiL) + ' L', l >= C.LINDI_HIGH) +
+      ui.meter('Malasa Spray', b.spray / 100, b.spray + '%', b.spray < C.SPRAY_LOW) +
+      '<small>' + (b.spray < C.SPRAY_LOW ? 'Spray pengendali bau lindi hampir habis. Pembudidaya sudah diberi tahu.' : 'Spray pengendali bau lindi tersedia.') + '</small></div></div></section>' +
+      '<section class="card wide"><div class="card-head"><h2>Tukar koin</h2></div><div class="rewards">' + rewards + '</div></section>' +
+      '<section class="card wide"><div class="card-head"><h2>Setoran kelompok 3 rumah</h2><span class="muted">Disimpan ' + C.RETENTION_DAYS + ' hari</span></div>' +
+      (events.length ? '<ul class="rows">' + events.map(function (e) {
+        var h = M.store.findHouse(e.houseId).house;
+        return '<li><div class="grow"><div class="line"><b>' + h.name + ' · +' + ui.kg(e.kg) + '</b><span class="pill ' + (e.type === 'aman' ? '' : 'pink') + '">' + ui.typeLabel[e.type] + '</span></div>' +
+          '<div class="line"><small>' + ui.time(e.ts) + '</small>' + ui.retention(e.ts) + '</div></div></li>';
+      }).join('') + '</ul>' : ui.empty('Belum ada setoran dalam 30 hari terakhir.')) + '</section></div>';
+  };
+
+  views.account = function (state, view) {
+    var found = M.store.findHouse(view.houseId);
+    var b = found.bin;
+    var spent = spentOf(state, view.houseId).sort(function (a, c) { return c.ts - a.ts; });
+    var income = incomeOf(state, view.houseId).sort(function (a, c) { return c.ts - a.ts; });
+
+    return '<div class="grid"><section class="card"><div class="card-head"><h2>' + found.house.name + '</h2><span class="pill solid">Warga</span></div>' +
+      '<dl><dt>ID rumah</dt><dd>' + found.house.id + '</dd><dt>ID tong / area</dt><dd>' + b.id + '</dd><dt>Lokasi</dt><dd>' + b.area + ', ' + M.FARMER.area + '</dd>' +
+      '<dt>Saldo koin</dt><dd>' + ui.int(M.store.balance(view.houseId)) + '</dd></dl></section>' +
+      '<section class="card"><div class="card-head"><h2>Kelompok ' + b.id + '</h2><span class="muted">3 rumah, 1 tong</span></div><ul class="rows">' +
+      b.houses.map(function (h) {
+        var active = state.events.some(function (e) { return e.houseId === h.id && Date.now() - e.ts < 7 * 86400000; });
+        return '<li><div class="line grow"><span><b>' + h.unit + '</b> ' + h.name + (h.id === view.houseId ? ' (Anda)' : '') + '</span>' +
+          '<span class="pill ' + (active ? 'solid' : '') + '">' + (active ? 'Aktif minggu ini' : 'Belum setor') + '</span></div></li>';
+      }).join('') + '</ul></section>' +
+      '<section class="card"><div class="card-head"><h2>Log penukaran</h2></div>' + ledger(spent) + '</section>' +
+      '<section class="card"><div class="card-head"><h2>Log penerimaan</h2></div>' + ledger(income) + '</section></div>';
+  };
+})(window.Malasa = window.Malasa || {});
+</script>
+<script>
+/* Navigasi, event, dan dialog. */
+(function (M) {
+  'use strict';
+
+  var ui = M.ui;
+  var store = M.store;
+
+  var TABS = {
+    farmer: [['dashboard', 'Dasbor'], ['gallery', 'Timbulan'], ['bins', 'Tong & Bayar'], ['account', 'Akun']],
+    warga: [['bin', 'Malasa Bin'], ['account', 'Info Akun']]
+  };
+
+  var view = {
+    role: 'farmer',
+    tab: { farmer: 'dashboard', warga: 'bin' },
+    binFilter: 'all',
+    typeFilter: 'all',
+    allTx: false,
+    houseId: 'MLS-A01-R1'
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var main, tabs, modal, toastTimer;
+
+  function renderChrome() {
+    document.querySelectorAll('[data-role]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.role === view.role));
+    });
+    tabs.innerHTML = TABS[view.role].map(function (t) {
+      return '<button role="tab" data-action="tab" data-tab="' + t[0] + '" aria-selected="' + (view.tab[view.role] === t[0]) + '">' + t[1] + '</button>';
+    }).join('');
+    var bar = $('account-bar');
+    bar.hidden = view.role !== 'warga';
+    $('house-select').innerHTML = store.state.bins.map(function (b) {
+      return '<optgroup label="' + b.id + ' · ' + b.area + '">' + b.houses.map(function (h) {
+        return '<option value="' + h.id + '"' + (h.id === view.houseId ? ' selected' : '') + '>' + h.name + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+  }
+
+  function render(animate) {
+    renderChrome();
+    var views = view.role === 'farmer' ? M.farmerViews : M.wargaViews;
+    main.innerHTML = views[view.tab[view.role]](store.state, view);
+    main.classList.remove('enter');
+    if (animate) {
+      void main.offsetWidth;
+      main.classList.add('enter');
+    }
+  }
+
+  function go(role, tab) {
+    view.role = role;
+    if (tab) view.tab[role] = tab;
+    render(true);
+    window.scrollTo(0, 0);
+  }
+
+  function toast(text) {
+    var el = $('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+
+  function openModal(title, body) {
+    modal.innerHTML = '<div class="sheet"><div class="card-head"><h2 id="modal-title">' + title +
+      '</h2><button class="btn small" data-action="close">Tutup</button></div>' + body + '</div>';
+    if (!modal.open) modal.showModal();
+  }
+
+  /* ---------- Pembayaran per kg ---------- */
+
+  function splitTable(bin, q) {
+    return '<ul class="split">' + bin.houses.map(function (h, i) {
+      return '<li><span>' + h.unit + '</span><b>' + (q.ok ? ui.int(q.shares[i].coins) : '–') + '</b><small>' + h.name + '</small></li>';
+    }).join('') + '</ul>';
+  }
+
+  function updateQuote() {
+    var form = $('pay-form');
+    var bin = store.bin(form.dataset.bin);
+    var raw = form.elements.kg.value;
+    var q = store.quote(bin.id, raw);
+    $('pay-result').innerHTML = '<div class="total"><span>Total dibayar</span><b>' + (q.ok ? ui.rp(q.total) : '–') + '</b></div>' +
+      splitTable(bin, q) + (q.ok && q.total % 3 ? '<small>Sisa pembagian ' + (q.total % 3) + ' koin digilir antar rumah.</small>' : '') + (q.ok ? '<small>Isi tong setelah diambil: ' + ui.kg(q.after) + '</small>' : '');
+    $('pay-error').textContent = !q.ok && raw !== '' ? q.error : '';
+    $('pay-submit').disabled = !q.ok;
+    $('pay-submit').textContent = q.ok ? 'Bayar ' + ui.rp(q.total) + ' dan bagi ke 3 rumah' : 'Isi berat dulu';
+  }
+
+  function openPay(binId) {
+    var bin = store.bin(binId);
+    openModal('Bayar pengambilan ' + bin.id,
+      '<form id="pay-form" data-bin="' + bin.id + '" novalidate>' +
+      '<p class="muted">' + bin.area + '. Estimasi sensor ' + ui.kg(bin.kg) + ', tarif ' + ui.rp(M.CONFIG.TARIFF) + ' per kg.</p>' +
+      '<label class="field">Berat diambil (kg)<input id="pay-kg" name="kg" inputmode="decimal" autocomplete="off" value="' + String(bin.kg).replace('.', ',') + '"></label>' +
+      '<div id="pay-result" aria-live="polite"></div>' +
+      '<label class="check"><input type="checkbox" id="pay-srok" name="srok"> Srok-srok selesai, pintu depan sudah ditutup</label>' +
+      '<p class="error" id="pay-error" role="alert"></p>' +
+      '<button type="submit" class="btn primary full" id="pay-submit"></button>' +
+      '<small>Simulasi. Belum terhubung ke penyedia pembayaran.</small></form>');
+    updateQuote();
+  }
+
+  function submitPay(form) {
+    var result = store.pay(form.dataset.bin, form.elements.kg.value, form.elements.srok.checked);
+    if (!result.ok) { $('pay-error').textContent = result.error; return; }
+    var tx = result.tx;
+    render(false);
+    openModal('Pembayaran tercatat',
+      '<div class="receipt"><p class="huge">' + ui.rp(tx.total) + '</p><p class="muted">' + ui.kg(tx.kg) + ' dari ' + tx.binId + ' · ' + tx.id + '</p>' +
+      splitTable(result.bin, { ok: true, shares: tx.shares }) +
+      '<p>Koin sudah masuk ke 3 rumah. Sisa isi tong ' + ui.kg(result.bin.kg) + '.</p>' +
+      '<button class="btn primary full" data-action="view-as" data-house="' + tx.shares[0].houseId + '">Lihat sebagai warga kelompok ini</button></div>');
+  }
+
+  /* ---------- Penukaran koin ---------- */
+
+  function openRedeem(category) {
+    var cat = M.REWARDS[category];
+    var balance = store.balance(view.houseId);
+    var first = cat.items.filter(function (i) { return i.cost <= balance; })[0];
+    openModal('Tukar ' + cat.label.toLowerCase(),
+      '<form id="redeem-form" data-category="' + category + '" novalidate>' +
+      '<p class="muted">Saldo Anda ' + ui.coin(balance) + '.</p><fieldset><legend>Pilih nominal</legend>' +
+      cat.items.map(function (i) {
+        var short = i.cost > balance;
+        return '<label class="option' + (short ? ' off' : '') + '"><input type="radio" name="item" value="' + i.id + '"' + (short ? ' disabled' : '') +
+          (first && first.id === i.id ? ' checked' : '') + '><span>' + i.label + '</span><b>' + ui.coin(i.cost) + '</b>' +
+          (short ? '<small>Kurang ' + ui.coin(i.cost - balance) + '</small>' : '') + '</label>';
+      }).join('') + '</fieldset>' +
+      '<label class="field">' + cat.field + '<input id="redeem-dest" name="dest" inputmode="numeric" autocomplete="off" placeholder="' + cat.placeholder + '"></label>' +
+      '<small>' + cat.hint + '</small><p class="error" id="redeem-error" role="alert"></p>' +
+      '<button type="submit" class="btn primary full"' + (first ? '' : ' disabled') + '>' + (first ? 'Tukar koin' : 'Saldo belum cukup') + '</button></form>');
+  }
+
+  function submitRedeem(form) {
+    var checked = form.querySelector('input[name="item"]:checked');
+    var result = store.redeem(view.houseId, form.dataset.category, checked && checked.value, form.elements.dest.value);
+    if (!result.ok) { $('redeem-error').textContent = result.error; return; }
+    render(false);
+    openModal('Penukaran tercatat',
+      '<div class="receipt"><p class="huge">' + ui.esc(result.entry.label) + '</p><p class="muted">Tujuan ' + ui.esc(result.entry.dest) + ' · ' + result.entry.id + '</p>' +
+      '<p>' + ui.coin(result.entry.cost) + ' dipotong. Sisa saldo ' + ui.coin(store.balance(view.houseId)) + '.</p>' +
+      '<small>Simulasi. Tidak ada produk yang benar-benar dikirim.</small></div>');
+  }
+
+  /* ---------- Event ---------- */
+
+  var actions = {
+    role: function (el) { go(el.dataset.role); },
+    tab: function (el) { go(view.role, el.dataset.tab); },
+    close: function () { modal.close(); },
+    'open-pay': function (el) { openPay(el.dataset.bin); },
+    'open-redeem': function (el) { openRedeem(el.dataset.category); },
+    'view-as': function (el) { modal.close(); view.houseId = el.dataset.house; go('warga', 'bin'); },
+    'focus-bin': function (el) {
+      go('farmer', 'bins');
+      var card = $('bin-' + el.dataset.bin);
+      if (card) { card.scrollIntoView({ block: 'center' }); card.classList.add('focus'); }
+    },
+    'type-filter': function (el) { view.typeFilter = el.dataset.value; render(false); },
+    'bin-filter': function (el) { view.binFilter = el.dataset.value; render(false); },
+    'toggle-tx': function () { view.allTx = !view.allTx; render(false); },
+    refill: function (el) { store.refillSpray(el.dataset.bin); render(false); toast('Isi ulang Malasa Spray ' + el.dataset.bin + ' dicatat.'); },
+    harvest: function (el) {
+      var liters = store.harvestLindi(el.dataset.bin);
+      render(false);
+      toast('Panen ' + ui.dec(liters) + ' L POC dari ' + el.dataset.bin + ' dicatat.');
+    },
+    reset: function () { store.reset(); view.binFilter = 'all'; view.typeFilter = 'all'; view.houseId = 'MLS-A01-R1'; render(true); toast('Data contoh dikembalikan.'); }
+  };
+
+  function dispatch(event) {
+    var el = event.target.closest('[data-action]');
+    if (el && !el.disabled && actions[el.dataset.action]) actions[el.dataset.action](el);
+  }
+
+  function start() {
+    main = $('main');
+    tabs = $('tabs');
+    modal = $('modal');
+    store.init();
+
+    document.addEventListener('click', function (e) {
+      if (e.target === modal) { modal.close(); return; }
+      dispatch(e);
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.m-pin')) { e.preventDefault(); dispatch(e); }
+    });
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'pay-kg') updateQuote();
+    });
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'house-select') { view.houseId = e.target.value; render(true); }
+      if (e.target.id === 'bin-filter') { view.binFilter = e.target.value; render(false); }
+    });
+    document.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (e.target.id === 'pay-form') submitPay(e.target);
+      if (e.target.id === 'redeem-form') submitRedeem(e.target);
+    });
+
+    render(true);
+  }
+
+  start();
+})(window.Malasa);
+</script>
+</body>
+</html>
